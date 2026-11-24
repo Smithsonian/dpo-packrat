@@ -3,7 +3,6 @@
  *
  * Utils for upload specific components, functionality.
  */
-import randomize from 'randomatic';
 
 const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
 const sizesMax = sizes.length - 1;
@@ -22,5 +21,12 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
 }
 
 export function generateFileId(): string {
-    return randomize('Aa', 6);
+    // 6-character mixed-case alphabetic identifier
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    let id = '';
+    for (let i = 0; i < 6; i++)
+        id += alphabet[bytes[i] % alphabet.length];
+    return id;
 }
