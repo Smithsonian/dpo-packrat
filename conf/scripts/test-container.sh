@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Run the server test suite (or the parity lane) inside the pinned-Node
-# production runtime — the node:18.9.0-alpine dev image — against a disposable
+# production runtime — the node:24-alpine dev image — against a disposable
 # MariaDB container. This is the accurate, reproducible harness: the same image
 # that serves production runs the tests, so results do not depend on the host's
 # Node/OpenSSL/libraries. The database and (when built here) the test image are

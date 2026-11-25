@@ -25,7 +25,7 @@ jobs:
       - name: Setup node version
         uses: actions/setup-node@v3
         with:
-          node-version: 18.9.0
+          node-version: 24.22.3
           cache: 'yarn'
 
       - name: Install dependencies
@@ -77,7 +77,7 @@ jobs:
       - name: Setup node version
         uses: actions/setup-node@v3
         with:
-          node-version: 18.9.0
+          node-version: 24.22.3
           cache: 'yarn'
 
       # Disabled: ubuntu-latest already ships a modern git, and apt-add-repository
