@@ -10,9 +10,8 @@ let nav: INavigation | null = null;
 const OHTS: ObjectGraphTestSetup = new ObjectGraphTestSetup();
 const metadataColumns: COMMON.eMetadata[] = [COMMON.eMetadata.eHierarchyUnit, COMMON.eMetadata.eHierarchySubject, COMMON.eMetadata.eHierarchyItem];
 
-afterAll(async done => {
+afterAll(async () => {
     // await H.Helpers.sleep(2000);
-    done();
 });
 
 describe('Navigation Init', () => {

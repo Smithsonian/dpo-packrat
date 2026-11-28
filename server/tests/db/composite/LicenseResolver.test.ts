@@ -5,9 +5,8 @@ import { ObjectGraphTestSetup } from './ObjectGraph.setup';
 
 const OGTS: ObjectGraphTestSetup = new ObjectGraphTestSetup();
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(4000);
-    done();
 });
 */
 // *******************************************************************

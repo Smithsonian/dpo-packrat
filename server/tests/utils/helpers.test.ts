@@ -16,9 +16,8 @@ const a6: string[] = ['one', 'two', 'three'];
 const RANDOM_FILE_SIZE: number = 10000;
 
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 describe('Utils: Helpers', () => {

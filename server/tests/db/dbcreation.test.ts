@@ -7,11 +7,10 @@ import { VocabularyCache } from '../../cache';
 import * as COMMON from '@dpo-packrat/common';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 
-afterAll(async done => {
+afterAll(async () => {
     // await H.Helpers.sleep(4000);
     await DBC.DBConnection.disconnect();
     await DBC.DBConnection.disconnect(); // second time to test disconnecting after already being disconnected!
-    done();
 });
 
 // #region Variables

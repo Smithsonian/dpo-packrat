@@ -50,7 +50,7 @@ const ingestDataTest = (utils: TestSuiteUtils): void => {
         let edanSpy: jest.SpyInstance;
         afterEach(() => edanSpy?.mockRestore());
 
-        test('should work with valid input', async done => {
+        test('should work with valid input', async () => {
             // Mock the EDAN collection query so the subject search is hermetic
             // (no live EDAN / Unauthorized noise); the DB path still runs.
             edanSpy = jest.spyOn(COL.CollectionFactory.getInstance(), 'queryCollection')
@@ -210,13 +210,12 @@ const ingestDataTest = (utils: TestSuiteUtils): void => {
 
                         const result = await graphQLApi.ingestData(ingestDataInput, context);
                         expect(result.success).toBe(true);
-                        done();
                     }
                 }
             }
         });
 
-        test('rejects volumetric ingest while the feature flag is disabled', async done => {
+        test('rejects volumetric ingest while the feature flag is disabled', async () => {
             // PACKRAT_INGEST_VOLUMETRIC is unset in CI, so Config.features.volumetricIngest is
             // false. validateInput rejects any non-empty volume payload before touching its contents.
             const userInput = createUserInput();
@@ -260,7 +259,6 @@ const ingestDataTest = (utils: TestSuiteUtils): void => {
 
                 const result = await graphQLApi.ingestData(ingestDataInput, context);
                 expect(result.success).toBe(false);
-                done();
             }
         });
     });

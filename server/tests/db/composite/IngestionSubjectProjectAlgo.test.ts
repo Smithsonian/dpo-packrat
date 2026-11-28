@@ -1,7 +1,6 @@
 import * as DBAPI from '../../../db';
 
-afterAll(async done => {
-    done();
+afterAll(async () => {
 });
 
 // *******************************************************************

@@ -39,11 +39,10 @@ beforeAll(() => {
     RK.logInfo(RK.LogSection.eTEST,'before all',`Creating test storage root in ${path.resolve(testStorageRoot)}`,{},'Tests.Storage.Local');
 });
 
-afterAll(async done => {
+afterAll(async () => {
     RK.logInfo(RK.LogSection.eTEST,'after all',`Removing test storage root from ${path.resolve(testStorageRoot)}`,{},'Tests.Storage.Local');
     await H.Helpers.removeDirectory(testStorageRoot, true);
     // await H.Helpers.sleep(2000);
-    done();
 });
 
 describe('LocalStorage Init', () => {

@@ -7,9 +7,8 @@ import { ObjectGraphTestSetup } from '../db/composite/ObjectGraph.setup';
 import { createItemTest } from '../db/api';
 import * as L from 'lodash';
 
-afterAll(async done => {
+afterAll(async () => {
     // await H.Helpers.sleep(4000);
-    done();
 });
 enum eCacheTestMode {
     eInitial,

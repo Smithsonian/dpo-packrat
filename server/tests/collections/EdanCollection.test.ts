@@ -6,9 +6,8 @@ import { RecordKeeper as RK } from '../../records/recordKeeper';
 import * as L from 'lodash';
 // import { join } from 'path';
 
-afterAll(async done => {
+afterAll(async () => {
     // await H.Helpers.sleep(3000);
-    done();
 });
 
 type EdanResult = {

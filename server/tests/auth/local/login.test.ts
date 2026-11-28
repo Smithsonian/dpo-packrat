@@ -14,7 +14,7 @@ describe('Auth implementation: local login', () => {
         expect(httpServer).toBeTruthy();
     });
 
-    test('should work with correct user credentials', async done => {
+    test('should work with correct user credentials', async () => {
         const randomNumber: number = Math.random() * 100000000;
         const userInput = {
             Name: 'Test User',
@@ -46,10 +46,9 @@ describe('Auth implementation: local login', () => {
             const { body } = await request(httpServer.app).post('/auth/login').send(authBody).expect(200);
             expect(body.success).toBe(true);
         }
-        done();
     });
 
-    test('should fail with incorrect credentials', async done => {
+    test('should fail with incorrect credentials', async () => {
         const userInput = {
             Name: 'Test User',
             EmailAddress: 'test@si.edu',
@@ -80,10 +79,9 @@ describe('Auth implementation: local login', () => {
             expect(body.success).toBe(false);
             expect(body.message).toBeTruthy();
         }
-        done();
     });
 
-    test('should fail with invalid credentials', async done => {
+    test('should fail with invalid credentials', async () => {
         const authBody = {
             email: null,
             password: null
@@ -94,6 +92,5 @@ describe('Auth implementation: local login', () => {
             const response = await request(httpServer.app).post('/auth/login').send(authBody).expect(500);
             expect(response.accepted).toBe(false);
         }
-        done();
     });
 });

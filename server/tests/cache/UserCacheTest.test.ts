@@ -2,9 +2,8 @@
 import * as DBAPI from '../../db';
 import { UserCache } from '../../cache';
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(4000);
-    done();
 });
 */
 enum eCacheTestMode {
