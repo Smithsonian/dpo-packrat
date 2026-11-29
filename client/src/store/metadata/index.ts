@@ -379,7 +379,7 @@ export const useMetadataStore = create<MetadataStore>((set: SetState<MetadataSto
                             const { datasetType, name, dateCaptured, description, cameraSettingUniform, datasetFieldId, itemPositionType, itemPositionFieldId, itemArrangementFieldId, focusType, lightsourceType, backgroundRemovalMethod, clusterType, clusterGeometryFieldId, folders, datasetUse } = updatePhoto;
                             if (datasetType) metadataStep.photogrammetry.datasetType = datasetType;
                             if (name) metadataStep.photogrammetry.name = name;
-                            if (new Date(dateCaptured)) metadataStep.photogrammetry.dateCaptured = new Date(dateCaptured);
+                            if (dateCaptured) metadataStep.photogrammetry.dateCaptured = new Date(dateCaptured);
                             if (description) metadataStep.photogrammetry.description = description;
                             if (typeof cameraSettingUniform === 'boolean') metadataStep.photogrammetry.cameraSettingUniform = cameraSettingUniform;
                             if (datasetFieldId) metadataStep.photogrammetry.datasetFieldId = datasetFieldId;

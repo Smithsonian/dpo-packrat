@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-var-requires */
+ 
 // Hermetic coverage for the throttle-aware retry loop in EdanCollection.sendRequest.
 // node-fetch is mocked for responses; setTimeout is stubbed to fire
 // immediately (and capture the requested wait) so the backoff never runs in real

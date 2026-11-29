@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
+ 
 import * as WF from '../../interface';
 import * as WFP from '../../../workflow/impl/Packrat';
 import { WorkflowJob } from './WorkflowJob';

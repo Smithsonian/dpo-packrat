@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { PublishScene } from '../../collections/impl/PublishScene';
 import * as COMMON from '@dpo-packrat/common';
 import { expectLogErrors } from '../logGate';

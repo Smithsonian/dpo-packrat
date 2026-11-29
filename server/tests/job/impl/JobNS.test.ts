@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, no-constant-condition */
+ 
 
 import { JOB_TYPE } from '../../../config';
 

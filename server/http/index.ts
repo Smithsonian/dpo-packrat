@@ -406,7 +406,7 @@ export class HttpServer {
         // read via LS.getActor(). WebDAV machine traffic without a session is
         // attributed as system('WebDAV'); other unauthenticated tooling falls
         // back to system('InternalHTTP').
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         const isWebDAV = typeof req.url === 'string' && req.url.startsWith('/webdav');
         const fallback = isWebDAV ? 'WebDAV' : 'InternalHTTP';
         LS.actor = resolveActorFromRequest(req, fallback);

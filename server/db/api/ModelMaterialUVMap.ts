@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { ModelMaterialUVMap as ModelMaterialUVMapBase, Prisma } from '@prisma/client';
 import { Model } from '..';
 import * as DBC from '../connection';

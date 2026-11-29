@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 import { Request, Response } from 'express';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 import * as H from '../../utils/helpers';

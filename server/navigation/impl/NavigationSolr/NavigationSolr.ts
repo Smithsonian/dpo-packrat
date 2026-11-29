@@ -134,8 +134,8 @@ export class NavigationSolr implements NAV.INavigation {
                 fromDate = toDate;
                 toDate = oldFromDate;
             }
-            const fromFilter: string = H.Helpers.safeDate(fromDate) ? fromDate!.toISOString().substring(0, 10) : '*'; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            const toFilter: string = H.Helpers.safeDate(toDate) ? toDate!.toISOString().substring(0, 10) : '*'; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const fromFilter: string = H.Helpers.safeDate(fromDate) ? fromDate!.toISOString().substring(0, 10) : '*';  
+            const toFilter: string = H.Helpers.safeDate(toDate) ? toDate!.toISOString().substring(0, 10) : '*';  
             if (fromFilter != '*' || toFilter != '*')
                 SQ = SQ.rangeFilter([{ field: 'ChildrenDateCreated', start: fromFilter, end: toFilter }]);
         }

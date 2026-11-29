@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { ModelObjectModelMaterialXref as ModelObjectModelMaterialXrefBase, Prisma } from '@prisma/client';
 import { ModelObject, ModelMaterial } from '..';
 import * as DBC from '../connection';

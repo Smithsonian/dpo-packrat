@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { IndexSolr } from '../../navigation/impl/NavigationSolr/IndexSolr';
 import { SolrClient } from '../../navigation/impl/NavigationSolr/SolrClient';
 import * as COMMON from '@dpo-packrat/common';

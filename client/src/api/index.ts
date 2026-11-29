@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * API (REST)
@@ -269,7 +269,7 @@ export default class API {
     }
 
     // service status
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     static async getServiceStatus(): Promise<any> {
         return this.request('api/status', { method: 'GET' });
     }
@@ -278,7 +278,7 @@ export default class API {
     static async solrReindex(): Promise<RequestResponse> {
         return this.request('solr/index', { method: 'POST' });
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     static async solrReindexStatus(): Promise<any> {
         return this.request('solr/index/status', { method: 'GET' });
     }

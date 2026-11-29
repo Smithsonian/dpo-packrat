@@ -70,8 +70,8 @@ export class SystemObjectXref extends DBC.DBObject<SystemObjectXrefBase> impleme
         try {
             // Xref records can be removed as long as this is not the final subject "master" for an item "derived"
             // The query below counts how many xref records match this criteria for the this.idSystemObjectDerived
-            const subjectItemLinkCount: { RowCount: BigInt }[] =
-                await DBC.DBConnection.prisma.$queryRaw<{ RowCount: BigInt }[]>`
+            const subjectItemLinkCount: { RowCount: bigint }[] =
+                await DBC.DBConnection.prisma.$queryRaw<{ RowCount: bigint }[]>`
                 SELECT COUNT(*) AS 'RowCount'
                 FROM SystemObjectXref AS SOX
                 JOIN SystemObject AS SOMaster ON (SOX.idSystemObjectMaster = SOMaster.idSystemObject)
@@ -317,14 +317,14 @@ export class SystemObjectXref extends DBC.DBObject<SystemObjectXrefBase> impleme
         const derivedSOBased: SystemObjectBased | null = (typeof(derived) !== 'number') ? derived : null;
 
         const SOMaster: SystemObject | null = masterSOBased ? await masterSOBased.fetchSystemObject() :
-            await SystemObject.fetch(masterID!); /* istanbul ignore next */ // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            await SystemObject.fetch(masterID!); /* istanbul ignore next */  
         if (!SOMaster) {
             RK.logError(RK.LogSection.eDB,'wire objects if needed failed',`Unable to compute SystemObject master: ${masterID}`,{ master, masterSOBased },'DB.SystemObject.Xref');
             return null;
         }
 
         const SODerived: SystemObject | null = derivedSOBased ? await derivedSOBased.fetchSystemObject():
-            await SystemObject.fetch(derivedID!) ; /* istanbul ignore next */ // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            await SystemObject.fetch(derivedID!) ; /* istanbul ignore next */  
         if (!SODerived) {
             RK.logError(RK.LogSection.eDB,'wire objects if needed failed',`Unable to compute SystemObject derived: ${derivedID}`,{ derived },'DB.SystemObject.Xref');
             return null;

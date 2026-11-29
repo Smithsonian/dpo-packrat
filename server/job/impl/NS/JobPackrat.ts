@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as JOB from '../../interface';
 import * as DBAPI from '../../../db';
 import * as WF from '../../../workflow/interface';

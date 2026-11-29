@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* eslint-disable */
+ 
 'use strict';
 
 // Dependency-surface baseline for the modernization program.

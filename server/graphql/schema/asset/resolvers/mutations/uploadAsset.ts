@@ -289,7 +289,7 @@ class UploadAssetWorker extends ResolverBase {
     private async uploadWorkerOnFinishWorker(storageKey: string, filename: string, idVocabulary: number): Promise<UploadAssetResult> {
         // RK.logInfo(RK.LogSection.eGQL,'upload worker','finishing worker and adding new assets',{ file: this.apolloFile.filename, storageKey, idVocabulary },'GraphQL.Upload.AssetWorker');
 
-        const idUser: number = this.user!.idUser; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const idUser: number = this.user!.idUser;  
         const opInfo: STORE.OperationInfo | null = await STORE.AssetStorageAdapter.computeOperationInfo(idUser,
             this.idAsset
                 ? `Uploaded new version of asset ${this.idAsset}, with filename ${filename}`
@@ -414,7 +414,7 @@ class UploadAssetWorker extends ResolverBase {
             eWorkflowType: COMMON.eVocabularyID.eWorkflowTypeUpload,
             idSystemObject,
             idProject,
-            idUserInitiator: this.user!.idUser, // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            idUserInitiator: this.user!.idUser,  
         };
 
         const workflow: WF.IWorkflow | null = await workflowEngine.create(wfParams);
@@ -452,7 +452,7 @@ class UploadAssetWorker extends ResolverBase {
 
         const wfParams: WF.WorkflowParameters = {
             eWorkflowType: COMMON.eVocabularyID.eWorkflowTypeUpload,
-            idUserInitiator: this.user!.idUser, // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            idUserInitiator: this.user!.idUser,  
         };
 
         const workflow: WF.IWorkflow | null = await workflowEngine.create(wfParams);

@@ -685,7 +685,7 @@ export class SceneHelpers {
         const idVocab: number = SceneHelpers.idVocabEdanRecordID;
 
         let dbEdanRecordId: string | null = null;
-        const subject: DBAPI.Subject = subjects![0]; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const subject: DBAPI.Subject = subjects![0];  
         const subjectSO: DBAPI.SystemObject | null = await DBAPI.SystemObject.fetchFromSubjectID(subject.idSubject);
         if (subjectSO) {
             const identifiers: DBAPI.Identifier[] | null = await DBAPI.Identifier.fetchFromSystemObject(subjectSO.idSystemObject);

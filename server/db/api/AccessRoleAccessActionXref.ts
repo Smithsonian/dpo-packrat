@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { AccessRoleAccessActionXref as AccessRoleAccessActionXrefBase } from '@prisma/client';
 import * as DBC from '../connection';
 import * as H from '../../utils/helpers';

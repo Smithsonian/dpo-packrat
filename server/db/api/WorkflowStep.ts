@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { WorkflowStep as WorkflowStepBase, SystemObject as SystemObjectBase } from '@prisma/client';
 import { SystemObject, convertWorkflowJobRunStatusToEnum } from '..';
 import * as DBC from '../connection';

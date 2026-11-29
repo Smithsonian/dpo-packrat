@@ -27,7 +27,7 @@ export class SolrClient {
             SolrClient.initDefaults();
 
         if (!host)
-            host = SolrClient.defaultSolrHost!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            host = SolrClient.defaultSolrHost!;  
         if (!port)
             port = SolrClient.defaultSolrPort;
 

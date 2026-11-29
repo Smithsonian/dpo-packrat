@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import publish from '../../graphql/schema/systemobject/resolvers/mutations/publish';
 import * as COL from '../../collections/interface';
 import * as DBAPI from '../../db';

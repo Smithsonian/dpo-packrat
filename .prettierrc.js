@@ -3,7 +3,7 @@ module.exports = {
     printWidth: 180,
     tabWidth: 4,
     trailingComma: 'none',
-    jsxBracketSameLine: false,
+    bracketSameLine: false,
     jsxSingleQuote: true,
     arrowParens: 'avoid'
 };

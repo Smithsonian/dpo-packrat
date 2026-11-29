@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Config } from '../config';
 import * as DBAPI from '../db';
 import { ASL, LocalStore } from '../utils/localStore';

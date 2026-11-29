@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 /* eslint-disable react-hooks/exhaustive-deps */
 
 /**
@@ -643,7 +643,7 @@ function Model(props: ModelProps): React.ReactElement {
                                             </TableCell>
                                             <TableCell className={tableClasses.tableCell}>
                                                 <Select
-                                                    value={String(!model.skipSceneGenerate) ?? ''}
+                                                    value={String(!model.skipSceneGenerate)}
                                                     name='skipSceneGenerate'
                                                     onChange={setSceneGenerate}
                                                     disableUnderline

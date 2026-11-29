@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 /**
  * Verifies that newly-instantiated DB API classes capture pre-mutation values
  * onto sibling `<Field>Orig` properties via updateCachedValues, and that the

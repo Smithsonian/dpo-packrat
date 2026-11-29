@@ -1716,7 +1716,7 @@ class IngestDataWorker extends ResolverBase {
         const updateMode: boolean = (scene.idAsset != null && scene.idAsset > 0);
         let sceneDB: DBAPI.Scene | null = null;
         if (updateMode) {
-            const asset: DBAPI.Asset | null = await DBAPI.Asset.fetch(scene.idAsset!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const asset: DBAPI.Asset | null = await DBAPI.Asset.fetch(scene.idAsset!);  
             if (!asset) {
                 RK.logError(RK.LogSection.eGQL,'create scene objects failed','unable to fetch scene asset for scene',{ scene },'GraphQL.Ingestion.Data');
                 return { success: false };
@@ -2099,7 +2099,7 @@ class IngestDataWorker extends ResolverBase {
     }
 
     private async promoteAssetsIntoRepository(): Promise<{ ingestResMap: Map<number, IngestAssetResult | null>, transformUpdated: boolean }> {
-        const user: User = this.user!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const user: User = this.user!;  
 
         // map from idAssetVersion -> object that "owns" the asset
         const ingestResMap: Map<number, IngestAssetResultCook | null> = new Map<number, IngestAssetResult | null>();
@@ -2216,7 +2216,7 @@ class IngestDataWorker extends ResolverBase {
             return false;
         }
 
-        const user: User = this.user!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const user: User = this.user!;  
 
         // prepare to wire together ingestion workflow step with output asset versions (in systemObjectSet)
         const WFC: DBAPI.WorkflowConstellation | null = (this.workflowHelper && this.workflowHelper.workflow)

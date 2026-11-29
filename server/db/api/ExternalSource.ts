@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { ExternalSource as ExternalSourceBase } from '@prisma/client';
 import * as DBC from '../connection';
 import * as H from '../../utils/helpers';

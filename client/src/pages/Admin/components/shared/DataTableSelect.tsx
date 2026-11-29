@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/indent */
 import React, { useEffect, useImperativeHandle } from 'react';
 import { Box, Table, TableContainer, TableCell, TableRow, TableBody, TableHead, TableSortLabel, TablePagination, Tooltip, Checkbox, Typography, LinearProgress } from '@material-ui/core';
 import { DBReference, ColumnHeader, useStyles as useToolsStyles } from '../shared/DataTypesStyles';

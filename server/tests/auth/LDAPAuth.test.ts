@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-var-requires */
+ 
 
 // Hermetic coverage for LDAPAuth.verifyUser — previously untested. ldapjs is
 // mocked (via jest.doMock + isolateModules, since the module export is

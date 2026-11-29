@@ -476,7 +476,7 @@ describe('Utils: Helpers', () => {
         type testType = {
             map: Map<number, number>,
             set: Set<number>,
-            bigint: BigInt,
+            bigint: bigint,
             string: string,
             number: number,
             boolean: boolean,
