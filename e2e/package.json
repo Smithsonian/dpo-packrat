@@ -1,6 +1,6 @@
 {
   "name": "@dpo-packrat/e2e",
-  "version": "0.9.44",
+  "version": "0.9.47",
   "private": true,
   "license": "Apache-2.0",
   "description": "E2E tests for packrat",
@@ -30,9 +30,12 @@
     "test": "jest --passWithNoTests --detectOpenHandles --forceExit"
   },
   "devDependencies": {
-    "jest": "26.6.3",
-    "playwright": "1.25.2",
-    "ts-jest": "26.5.4"
+    "@types/jest": "30.0.0",
+    "@types/node": "24.19.2",
+    "jest": "30.5.2",
+    "playwright": "1.65.1",
+    "ts-jest": "29.4.15",
+    "typescript": "5.9.3"
   },
   "volta": {
    "node": "24.22.3",
