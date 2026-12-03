@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mariadb:
-        image: mariadb:10.5
+        image: mariadb:10.11
         env:
           MYSQL_ROOT_PASSWORD: test
           MYSQL_DATABASE: Packrat_test

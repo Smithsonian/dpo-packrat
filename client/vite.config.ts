@@ -12,7 +12,7 @@ export default defineConfig({
     envDir: '..',
     envPrefix: ['VITE_', 'REACT_APP_'],
     resolve: {
-        alias: { '@dpo-packrat/common': path.resolve(__dirname, '../common/build/index.js') },
+        alias: { '@dpo-packrat/common': path.resolve(import.meta.dirname, '../common/build/index.js') },
     },
     server: { port: 3000 },
     build: { outDir: 'build', emptyOutDir: true },
