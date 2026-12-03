@@ -32,7 +32,7 @@ function EnvBanner(props: EnvBannerProps): React.ReactElement | null {
     const { renderFor } = props;
     const classes = useStyles();
 
-    const env = process.env.NODE_ENV;
+    const env = import.meta.env.MODE;
 
     if (!renderFor.includes(env)) return null;
 

@@ -343,7 +343,7 @@ export default class API {
             case 'packrat-test-telework.si.edu':    return 'https://packrat-test-telework.si.edu/server';   // staging
         }
 
-        const { REACT_APP_PACKRAT_SERVER_ENDPOINT } = process.env;
+        const { REACT_APP_PACKRAT_SERVER_ENDPOINT } = import.meta.env;
         if (!REACT_APP_PACKRAT_SERVER_ENDPOINT)
             throw new Error('REACT_APP_PACKRAT_SERVER_ENDPOINT is not defined!');
 
