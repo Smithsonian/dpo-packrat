@@ -89,7 +89,14 @@ jest.mock('../../../records/recordKeeper', () => ({
     },
 }));
 
+// Mock the published-state resolver (audit + version chain); keep the pure helpers real
+jest.mock('../../../utils/publishedState', () => ({
+    ...jest.requireActual('../../../utils/publishedState'),
+    resolvePublishedState: jest.fn(),
+}));
+
 import { preview } from '../../../http/routes/preview';
+import { resolvePublishedState } from '../../../utils/publishedState';
 import * as DBAPI from '../../../db';
 import * as CACHE from '../../../cache';
 import { LicenseResolver } from '../../../db/api/composite/LicenseResolver';
@@ -131,7 +138,8 @@ function setupPassingBaseline() {
     (DBAPI.SystemObject.fetch as jest.Mock).mockResolvedValue({ idSystemObject: 100, idScene: 1 });
     (DBAPI.ExternalSource.fetchByClientId as jest.Mock).mockResolvedValue({ isActive: true, ClientId: 'valid-client-id', Name: 'Test' });
     (DBAPI.ObjectProperty.fetchDerivedFromObject as jest.Mock).mockResolvedValue([]);
-    (DBAPI.SystemObjectVersion.fetchLatestFromSystemObject as jest.Mock).mockResolvedValue({ PublishedState: 1, DateCreated: new Date('2026-03-15') });
+    (resolvePublishedState as jest.Mock).mockResolvedValue({ publishedEnum: 1, isDraft: false, publishedWhen: new Date('2026-03-15'),
+        latest: null, allVersions: [], fromAudit: true });
     (DBAPI.AssetVersion.fetchLatestFromSystemObject as jest.Mock).mockResolvedValue([{ idAsset: 1, FilePath: 'scenes', FileName: 'scene.svx.json' }]);
     (DBAPI.Asset.fetch as jest.Mock).mockResolvedValue({ idAsset: 1, idVAssetType: 10 });
     (CACHE.LicenseCache.getLicenseResolver as jest.Mock).mockResolvedValue({ License: { Name: 'CC0, Publishable w/ Downloads', RestrictLevel: 10 }, inherited: false });
@@ -281,6 +289,26 @@ describe('Preview Route', () => {
         const html = (res.send as jest.Mock).mock.calls[0][0];
         expect(html).toContain('Unlisted (API Only)');
         expect(html).toContain('Published on 2026-03-15');
+    });
+
+    test('published label marks a pending draft', async () => {
+        (resolvePublishedState as jest.Mock).mockResolvedValue({ publishedEnum: 2, isDraft: true, publishedWhen: new Date('2026-03-15'),
+            latest: null, allVersions: [], fromAudit: true });
+        const req = mockRequest('valid-uuid');
+        const { res } = mockResponse();
+        await preview(req as Request, res as Response);
+        const html = (res.send as jest.Mock).mock.calls[0][0];
+        expect(html).toContain('Public (draft) — Published on 2026-03-15');
+    });
+
+    test('published label shows Outdated (draft) for an unaudited re-versioned scene', async () => {
+        (resolvePublishedState as jest.Mock).mockResolvedValue({ publishedEnum: 0, isDraft: true, publishedWhen: new Date('2025-09-30'),
+            latest: null, allVersions: [], fromAudit: false });
+        const req = mockRequest('valid-uuid');
+        const { res } = mockResponse();
+        await preview(req as Request, res as Response);
+        const html = (res.send as jest.Mock).mock.calls[0][0];
+        expect(html).toContain('Outdated (draft) — Published on 2025-09-30');
     });
 
     test('multiple subjects appear on separate lines', async () => {

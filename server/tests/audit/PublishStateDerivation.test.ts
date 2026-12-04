@@ -4,7 +4,7 @@ import {
     isPublishedState,
     parsePublishedStateFromAudit,
     PublishedStateVersion,
-} from '../../graphql/schema/systemobject/resolvers/queries/getSystemObjectDetails';
+} from '../../utils/publishedState';
 
 // Build a publish/unpublish audit payload string in the shape publish.ts / RetireExecutorDeps.ts emit.
 function auditData(afterState: COMMON.ePublishedState | null): string {

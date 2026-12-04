@@ -12,6 +12,8 @@ describe('Bulk op: Sync from EDAN — gather via the async harness job', () => {
     // Default: no ARK on any object (individual tests override for the ARK-fallback case). Keeps the
     // ARK resolver off the DB in unit tests.
     beforeEach(() => {
+        // Legacy (no audit event) publish-state path also reads the version chain; none here.
+        jest.spyOn(DBAPI.SystemObjectVersion, 'fetchFromSystemObject').mockResolvedValue([]);
         jest.spyOn(CACHE.VocabularyCache, 'vocabularyByEnum').mockResolvedValue(undefined);
         jest.spyOn(DBAPI.Identifier, 'fetchFromSystemObject').mockResolvedValue(null);
     });
@@ -153,6 +155,7 @@ describe('Bulk op: Sync from EDAN — gather via the async harness job', () => {
 describe('Bulk op: Sync from EDAN — Models (report-only backfill discovery)', () => {
     afterEach(() => jest.restoreAllMocks());
     beforeEach(() => {
+        jest.spyOn(DBAPI.SystemObjectVersion, 'fetchFromSystemObject').mockResolvedValue([]);
         jest.spyOn(CACHE.VocabularyCache, 'vocabularyByEnum').mockResolvedValue(undefined);
         jest.spyOn(DBAPI.Identifier, 'fetchFromSystemObject').mockResolvedValue(null);
     });

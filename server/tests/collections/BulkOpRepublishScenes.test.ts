@@ -20,6 +20,7 @@ function stubScenes(scenes: SceneStub[], stateBySO: (idSystemObject: number) => 
         .mockImplementation(async (idScene: number) => (byScene.get(idScene) as unknown as DBAPI.Scene) ?? null);
     // No audit event: currentPackratState falls back to the latest version's field.
     jest.spyOn(DBAPI.Audit, 'fetchLatestPublicationEvent').mockResolvedValue(null);
+    jest.spyOn(DBAPI.SystemObjectVersion, 'fetchFromSystemObject').mockResolvedValue([]);
     jest.spyOn(DBAPI.SystemObjectVersion, 'fetchLatestFromSystemObject')
         .mockImplementation(async (idSystemObject: number) => ({ publishedStateEnum: () => stateBySO(idSystemObject) } as unknown as DBAPI.SystemObjectVersion));
 }

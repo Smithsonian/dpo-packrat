@@ -9,6 +9,7 @@ import { Request, Response } from 'express';
 import { Config } from '../../../config';
 import { RecordKeeper as RK } from '../../../records/recordKeeper';
 import { Authorization, AUTH_ERROR } from '../../../auth/Authorization';
+import { isPublishedState, PublishedStateResolution, resolvePublishedState } from '../../../utils/publishedState';
 
 //#region Types and Definitions
 // NOTE: 'Summary' types/objects are intended for return via the API and for external use
@@ -189,9 +190,11 @@ export const buildProjectSceneDef = async (scene: DBAPI.Scene, project: DBAPI.Pr
         return null;
     }
 
-    // get the latest version by ID (not by date) - this matches how the scene detail view determines published state
-    // Using fetchLatestFromSystemObject ensures consistency with the rest of the application
+    // latest version by ID (not by date) for the modified date
     const sceneVersionLast: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(sceneSO.idSystemObject);
+
+    // current publication state, using the same audit-first rule as the scene detail view
+    const published: PublishedStateResolution = await resolvePublishedState(sceneSO.idSystemObject);
 
     // get earliest version by date for dateCreated field
     let sceneVersionFirst: DBAPI.SystemObjectVersion | null = null;
@@ -309,8 +312,10 @@ export const buildProjectSceneDef = async (scene: DBAPI.Scene, project: DBAPI.Pr
         name: scene.Name,
         dateCreated: sceneVersionFirst?.DateCreated ?? new Date(0),
         dateModified: sceneVersionLast?.DateCreated ?? new Date(0),
-        publishedState: resolvePublishedState(sceneVersionLast?.PublishedState ?? COMMON.ePublishedState.eNotPublished),
-        datePublished: new Date(0), // does it exist? store epoch to signal error
+        publishedState: published.isDraft
+            ? (isPublishedState(published.publishedEnum) ? `${publishedStateLabel(published.publishedEnum)} (draft)` : 'Outdated (draft)')
+            : publishedStateLabel(published.publishedEnum),
+        datePublished: published.publishedWhen ?? new Date(0), // epoch signals unknown / never published
         isReviewed: scene.PosedAndQCd as boolean,
 
         project: (project)
@@ -811,7 +816,7 @@ const getItemName = (item: DBAPI.Item): string => {
         result += ': '+item.Title;
     return result;
 };
-const resolvePublishedState = (state: COMMON.ePublishedState): string => {
+const publishedStateLabel = (state: COMMON.ePublishedState): string => {
     switch (state) {
         case COMMON.ePublishedState.eNotPublished:
             return 'Not Published';
