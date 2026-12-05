@@ -10,6 +10,8 @@ import * as H from '../../../utils/helpers';
 import { ZipFile } from '../../../utils';
 import { SvxReader, detectSvxReferenceCaseMismatches } from '../../../utils/parser';
 import { RecordKeeper as RK } from '../../../records/recordKeeper';
+import { findModelUpdateNameMismatches, ModelNameMismatch, ModelRoleFile, modelUpdateNameMismatchMessage,
+    packageHasSceneFile, sceneUpdateMissingSceneFileMessage, sceneUpdateModelOnlyMessage } from '../../../utils/updatePackageGuard';
 
 // import * as sharp from 'sharp';
 import sharp from 'sharp';
@@ -189,9 +191,11 @@ export class WorkflowUpload implements WF.IWorkflow {
                 return this.handleError(`WorkflowUpload.validateFiles unable to read asset version ${JSON.stringify(assetVersion, H.Helpers.saferStringify)}: ${RSR.error}`);
             this.appendToWFReport(`Upload validation of ${RSR.fileName}`);
 
-            // Package/asset-type compatibility pre-flight (off|warn|enforce). In enforce mode a mismatch
-            // fails here, before model/volume/Cook processing; in warn mode it only logs.
-            let fileRes: H.IOResults = await this.validatePackageType(assetVersion, asset, RSR.fileName);
+            // Add Version guard (always enforced), then the package/asset-type compatibility pre-flight
+            // (off|warn|enforce). A failure here stops before model/volume/Cook processing.
+            let fileRes: H.IOResults = await this.validateUpdateTarget(assetVersion, asset, RSR.fileName);
+            if (fileRes.success)
+                fileRes = await this.validatePackageType(assetVersion, asset, RSR.fileName);
             if (!fileRes.success) {
                 // fall through to the shared post-processing below, which discards the asset version.
             } else if (isModel) {
@@ -429,6 +433,72 @@ export class WorkflowUpload implements WF.IWorkflow {
         RK.logWarning(RK.LogSection.eWF, 'package validation mismatch', message, { fileName, selected: selectedLabel, detected }, 'Workflow.Upload');
         await this.appendToWFReport(`[package-validation] would reject (warn mode): ${message}`);
         return { success: true };
+    }
+
+    // Add Version on an existing scene or model: the package must update that object, using the file
+    // names it already has. Uploads that are not a new version of an existing object pass through.
+    private async validateUpdateTarget(assetVersion: DBAPI.AssetVersion, asset: DBAPI.Asset, fileName: string): Promise<H.IOResults> {
+        if (!asset.idSystemObject)
+            return { success: true };
+        const owner: DBAPI.SystemObject | null = await DBAPI.SystemObject.fetch(asset.idSystemObject);
+        if (!owner || (!owner.idScene && !owner.idModel))
+            return { success: true };
+
+        const files: string[] | null = await this.collectPackageFiles(assetVersion, fileName);
+        if (!files || files.length === 0)
+            return { success: true };   // unreadable / empty here — let normal validation surface it
+
+        if (owner.idScene) {
+            if (await asset.assetType() !== COMMON.eVocabularyID.eAssetAssetTypeScene || packageHasSceneFile(files))
+                return { success: true };
+
+            const hasGeometry: boolean = (await this.classifyModelFiles(files)).some(f => f.role === 'geometry');
+            if (!hasGeometry)
+                return this.handleError(sceneUpdateMissingSceneFileMessage());
+
+            const modelUrls: string[] = [];
+            const clientUrl: string = Config.http.clientUrl.replace(/\/$/, '');
+            for (const model of await DBAPI.Model.fetchMasterFromScene(owner.idScene) ?? []) {
+                const modelSO: DBAPI.SystemObject | null = await DBAPI.SystemObject.fetchFromModelID(model.idModel);
+                if (modelSO)
+                    modelUrls.push(`${clientUrl}/repository/details/${modelSO.idSystemObject}`);
+            }
+            return this.handleError(sceneUpdateModelOnlyMessage(modelUrls));
+        }
+
+        // A single file versions the selected asset directly; only zip entries are matched by name.
+        if (path.extname(fileName).toLowerCase() !== '.zip')
+            return { success: true };
+
+        const uploaded: ModelRoleFile[] = await this.classifyModelFiles(files);
+        if (uploaded.length === 0)
+            return { success: true };
+
+        // current files are the assets of the model's latest version, which is what zip entries are matched against
+        const currentVersions: DBAPI.AssetVersion[] = await DBAPI.AssetVersion.fetchLatestFromSystemObject(owner.idSystemObject) ?? [];
+        const currentNames: string[] = [];
+        for (const idAsset of new Set(currentVersions.map(av => av.idAsset))) {
+            const currentAsset: DBAPI.Asset | null = await DBAPI.Asset.fetch(idAsset);
+            if (currentAsset)
+                currentNames.push(currentAsset.FileName);
+        }
+
+        const mismatches: ModelNameMismatch[] = findModelUpdateNameMismatches(uploaded, await this.classifyModelFiles(currentNames));
+        return (mismatches.length > 0)
+            ? this.handleError(modelUpdateNameMismatchMessage(mismatches))
+            : { success: true };
+    }
+
+    // Geometry and material files in a list of names; other files are omitted.
+    private async classifyModelFiles(fileNames: string[]): Promise<ModelRoleFile[]> {
+        const result: ModelRoleFile[] = [];
+        for (const fileName of fileNames) {
+            if (path.extname(fileName).toLowerCase() === '.mtl')
+                result.push({ fileName, role: 'material' });
+            else if (await CACHE.VocabularyCache.mapModelFileByExtension(fileName) !== undefined)
+                result.push({ fileName, role: 'geometry' });
+        }
+        return result;
     }
 
     // Resolve the list of file names a package contains: the entries of a zip, or the single file name.
