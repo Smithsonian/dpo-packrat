@@ -36,6 +36,11 @@ const uploadFetch = (url: string, options: any): any =>
             xhr.setRequestHeader(key, options.headers[key]);
         });
 
+        // Apollo Server 4+ CSRF prevention blocks multipart uploads, which the browser
+        // sends without a CORS preflight; this header forces a preflight so the upload is
+        // accepted. Scoped to the upload XHR so regular GraphQL requests are unaffected.
+        xhr.setRequestHeader('Apollo-Require-Preflight', 'true');
+
         // once the request completed, handle any errors or the response body
         xhr.onload = () => {
             // The request was completed, but it was not successful

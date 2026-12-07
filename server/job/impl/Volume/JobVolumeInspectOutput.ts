@@ -72,7 +72,10 @@ export class JobVolumeInspectOutput implements H.IOResults {
 
         const jobRuns: DBAPI.JobRun[] | null = await DBAPI.JobRun.fetchMatching(1, idVJobType, COMMON.eWorkflowJobRunStatus.eDone, true, [idAssetVersion]);
         if (!jobRuns || jobRuns.length !== 1) {
-            RK.logError(RK.LogSection.eJOB,'extract volume output failed','unable to fetch Volume Inspect JobRun',{ idAssetVersion, found: jobRuns?.length ?? 0 },'Job.VolumeInspect.Output');
+            // Benign for a polled endpoint: a non-volumetric asset (or one whose inspection
+            // has not run) simply has no Volume Inspect JobRun. The caller treats null as
+            // "no result" and stops/polls — so this is debug, not an error.
+            RK.logDebug(RK.LogSection.eJOB,'extract volume output skipped','no Volume Inspect JobRun for asset version',{ idAssetVersion, found: jobRuns?.length ?? 0 },'Job.VolumeInspect.Output');
             return null;
         }
 
