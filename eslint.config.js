@@ -38,6 +38,9 @@ module.exports = tseslint.config(
         settings: { react: { version: '18.2' } },
         rules: {
             ...reactPlugin.configs.recommended.rules,
+            // The client compiles with the automatic JSX runtime (tsconfig "jsx": "react-jsx"),
+            // so React does not need to be in scope for JSX.
+            ...reactPlugin.configs['jsx-runtime'].rules,
             'react-hooks/rules-of-hooks': 'error',
             'react-hooks/exhaustive-deps': 'warn',
             // Code-quality rules only. Prettier owns ALL formatting (indent / semi / quotes /
