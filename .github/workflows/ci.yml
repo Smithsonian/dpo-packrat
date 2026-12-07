@@ -29,7 +29,10 @@ jobs:
           cache: 'yarn'
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --network-timeout 600000
+        # The webdav-server git dependency runs its own nested `yarn install` while the
+        # outer install is still fetching; both write the shared yarn cache and can
+        # collide (ENOENT on .yarn-metadata.json). A second pass finds the cache populated.
+        run: yarn install --frozen-lockfile --network-timeout 600000 || yarn install --frozen-lockfile --network-timeout 600000
 
       - name: Install E2E dependencies
         run: cd e2e && yarn install --frozen-lockfile --network-timeout 600000 && cd ..
@@ -88,7 +91,10 @@ jobs:
 
       # Install dependencies in CI mode
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --network-timeout 600000
+        # The webdav-server git dependency runs its own nested `yarn install` while the
+        # outer install is still fetching; both write the shared yarn cache and can
+        # collide (ENOENT on .yarn-metadata.json). A second pass finds the cache populated.
+        run: yarn install --frozen-lockfile --network-timeout 600000 || yarn install --frozen-lockfile --network-timeout 600000
 
       # Install E2E dependencies in CI mode
       - name: Install E2E dependencies
