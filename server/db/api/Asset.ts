@@ -221,8 +221,8 @@ export class Asset extends DBC.DBObject<AssetBase> implements AssetBase, SystemO
     static async computeVersionCountMap(idAssets: number[]): Promise<Map<number, number> | null> {
         const retValue: Map<number, number> = new Map<number, number>();
         try {
-            const versionCounts: { idAsset: number, RowCount: BigInt }[] =
-                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, RowCount: BigInt }[]>`
+            const versionCounts: { idAsset: number, RowCount: bigint }[] =
+                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, RowCount: bigint }[]>`
                 SELECT A.idAsset, COUNT(*) AS 'RowCount'
                 FROM Asset AS A
                 JOIN AssetVersion AS AV ON (AV.idAsset = A.idAsset)

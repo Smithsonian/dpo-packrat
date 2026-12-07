@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import * as DBAPI from '../../db';
 import * as COMMON from '@dpo-packrat/common';
 import { LicenseCache } from '../../cache';
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(4000);
-    done();
 });
 */
 enum eCacheTestMode {

@@ -63,7 +63,7 @@ export async function resolveRetireCandidates(root: ResolvedNode, source: Retire
     const childrenOf: Map<number, ResolvedNode[]> = new Map<number, ResolvedNode[]>();
     const queue: ResolvedNode[] = [root];
     while (scope === 'cascade' && queue.length > 0) {
-        const node: ResolvedNode = queue.shift()!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const node: ResolvedNode = queue.shift()!;  
         const children: ResolvedNode[] = await source.getChildren(node.idSystemObject);
         const kept: ResolvedNode[] = [];
         for (const child of children) {

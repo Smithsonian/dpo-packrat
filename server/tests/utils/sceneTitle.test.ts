@@ -8,9 +8,9 @@ import * as DBAPI from '../../db';
 
 const subject = (Name: string): DBAPI.Subject => ({ idSubject: 1, Name } as unknown as DBAPI.Subject);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const svx = (metas: any[]): Buffer => Buffer.from(JSON.stringify({ metas }));
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const collectionOf = (buf: Buffer, idx = 0): any => JSON.parse(buf.toString()).metas[idx].collection;
 
 describe('SceneHelpers.ensureSceneTitle', () => {

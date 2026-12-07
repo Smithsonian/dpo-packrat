@@ -1,12 +1,12 @@
-/* eslint-disable import/default */
+ 
 
-import playwright, { ChromiumBrowser, ChromiumBrowserContext, LaunchOptions, Page } from 'playwright';
-import { Selectors } from '../client/src/config';
+import playwright, { Browser, BrowserContext, LaunchOptions, Page } from 'playwright';
+import { Selectors } from '../client/src/config/Selectors';
 
 class E2ETestUtils {
     public page: Page | null = null;
-    private browser: ChromiumBrowser | null = null;
-    private context: ChromiumBrowserContext | null = null;
+    private browser: Browser | null = null;
+    private context: BrowserContext | null = null;
 
     public setupJest(): void {
         global.beforeEach(this.beforeEach.bind(this));

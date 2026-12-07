@@ -46,13 +46,12 @@ beforeAll(() => {
     Config.storage.rootStaging = rootStagingNew;
 });
 
-afterAll(async done => {
+afterAll(async () => {
     Config.storage.rootRepository = rootRepositoryOrig;
     Config.storage.rootStaging = rootStagingOrig;
     await H.Helpers.removeDirectory(rootRepositoryNew, true);
     await H.Helpers.removeDirectory(rootStagingNew, true);
     // await H.Helpers.sleep(2000);
-    done();
 });
 
 describe('AssetStorageAdapter Init', () => {

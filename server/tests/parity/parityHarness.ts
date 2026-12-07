@@ -184,7 +184,7 @@ export function writeParityProvenance(): void {
     const prov: ParityProvenance = currentProvenance();
     fs.mkdirSync(BASELINE_DIR, { recursive: true });
     fs.writeFileSync(PROVENANCE_FILE, stableStringify(prov) + '\n', 'utf8');
-    // eslint-disable-next-line no-console
+     
     console.log(`[parity] blessed baselines  system=${prov.system}  env=${prov.environment}  path=${prov.runPath}  commit=${prov.gitCommit}`);
 }
 
@@ -194,13 +194,13 @@ export function writeParityProvenance(): void {
 // comparison is meaningless — fail fast rather than report a spurious pass/fail.
 export function checkParityProvenance(): void {
     if (!fs.existsSync(PROVENANCE_FILE)) {
-        // eslint-disable-next-line no-console
+         
         console.warn('[parity] no provenance sidecar (_provenance.json); cannot confirm the baselines were blessed from a matching checkout. Re-bless to record it.');
         return;
     }
     const blessed: ParityProvenance = JSON.parse(fs.readFileSync(PROVENANCE_FILE, 'utf8'));
     const now: ParityProvenance = currentProvenance();
-    // eslint-disable-next-line no-console
+     
     console.log(
         '[parity] asserting against blessed baselines:\n' +
         `  blessed: system=${blessed.system} env=${blessed.environment} path=${blessed.runPath} platform=${blessed.platform} commit=${blessed.gitCommit} at=${blessed.blessedAt}\n` +

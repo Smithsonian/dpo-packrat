@@ -1,4 +1,4 @@
-/* eslint-disable quotes, @typescript-eslint/brace-style, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * NOTE: this file is part of the definition of a Voyager scene, found in a .svx.json file.
  * This was imported from Voyager's source/client/schema on 9/27/2025. It was then modified,

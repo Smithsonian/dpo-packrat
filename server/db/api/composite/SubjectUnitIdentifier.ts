@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Vocabulary } from '../Vocabulary';
 import * as DBC from '../../connection';
 import * as CACHE from '../../../cache';
@@ -129,7 +129,7 @@ export class SubjectUnitIdentifier {
                 rowCount = 100;
             if ((pageNumber ?? 0) <= 1)
                 pageNumber = 1;
-            const rowStart: number = (pageNumber! - 1) * rowCount!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const rowStart: number = (pageNumber! - 1) * rowCount!;  
             queryRawParams.push(`${rowStart}`);
             queryRawParams.push(`${rowCount}`);
 

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-explicit-any */
+ 
 import { TokenStore } from '../../../http/routes/TokenStore';
 
 describe('TokenStore', () => {

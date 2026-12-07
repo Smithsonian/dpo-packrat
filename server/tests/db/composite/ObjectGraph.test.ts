@@ -7,9 +7,8 @@ import { RecordKeeper as RK } from '../../../records/recordKeeper';
 const OHTS: ObjectGraphTestSetup = new ObjectGraphTestSetup();
 
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 

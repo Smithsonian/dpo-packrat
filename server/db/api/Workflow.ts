@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Workflow as WorkflowBase } from '@prisma/client';
 import { WorkflowSet, WorkflowStep, WorkflowStepSystemObjectXref } from '..';
 import * as DBC from '../connection';

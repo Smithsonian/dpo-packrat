@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { JobRun as JobRunBase, Prisma } from '@prisma/client';
 import { convertWorkflowJobRunStatusToEnum } from '..';
 import * as COMMON from '@dpo-packrat/common';

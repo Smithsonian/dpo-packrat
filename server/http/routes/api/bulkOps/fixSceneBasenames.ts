@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import * as DBAPI from '../../../../db';
 import { cookOutputSuffixes } from '../../../../job/impl/Cook/CookOutputContract';
 import { NameHelpers, UNKNOWN_NAME } from '../../../../utils/nameHelpers';

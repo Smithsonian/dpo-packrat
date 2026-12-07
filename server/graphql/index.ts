@@ -1,5 +1,6 @@
 import { Request } from 'express';
-import { ApolloServerExpressConfig, AuthenticationError } from 'apollo-server-express';
+import { ApolloServerOptions as ApolloServerOptionsType, BaseContext } from '@apollo/server';
+import { GraphQLError, GraphQLFormattedError } from 'graphql';
 
 import GraphQLApi from './api';
 import schema from './schema';
@@ -15,30 +16,45 @@ const unauthenticatedGQLQueries: Set<string> = new Set<string>([
     'getAllUsers(input: $input)',
 ]);
 
-const ApolloServerOptions: ApolloServerExpressConfig = {
-    schema,
-    context: ({ req }) => {
-        if (!isAuthenticated(req)) {
-            const gqlQuery: string = computeGQLQuery(req) || '';
-            if (!unauthenticatedGQLQueries.has(gqlQuery))
-                throw new AuthenticationError(`${COMMON.authenticationFailureMessage} for ${gqlQuery}`);
-        }
+// Context value handed to resolvers.
+export interface PackratContext extends BaseContext {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    user: any;
+    isAuthenticated: boolean;
+}
 
-        return {
-            user: req['user'],
-            isAuthenticated: req['isAuthenticated']()
-        };
-    },
-    formatError: (err) => {
+// Apollo 5: the context function is supplied to expressMiddleware at request time
+// (it is no longer part of the ApolloServer constructor options). Throwing a
+// GraphQLError with http.status here produces the 401 response for unauthenticated calls.
+export const apolloContext = async ({ req }: { req: Request }): Promise<PackratContext> => {
+    if (!isAuthenticated(req)) {
+        const gqlQuery: string = computeGQLQuery(req) || '';
+        if (!unauthenticatedGQLQueries.has(gqlQuery))
+            throw new GraphQLError(`${COMMON.authenticationFailureMessage} for ${gqlQuery}`, {
+                extensions: { code: 'UNAUTHENTICATED', http: { status: 401 } },
+            });
+    }
+
+    return {
+        user: req['user'],
+        isAuthenticated: req['isAuthenticated'](),
+    };
+};
+
+const ApolloServerOptions: ApolloServerOptionsType<PackratContext> = {
+    schema,
+    formatError: (formattedError: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
+        // Apollo 4+ no longer carries the thrown exception in extensions; the raw error is the
+        // second argument. Pull the original error's stack for the log (carried in data).
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const origError: any = err.extensions?.exception || err.originalError || err;
+        const origError: any = (error as any)?.originalError || error;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const stack = origError?.stack || (err as any)?.stack || '(no stack)';
+        const stack = origError?.stack || (error as any)?.stack || '(no stack)';
         // A failed GraphQL operation is an error per our log levels; log it once
         // (stack carried in data) rather than as two separate lines.
-        RK.logError(RK.LogSection.eGQL,'Apollo server failed',`format error: ${H.Helpers.getErrorString(err)}`,{ stack },'GraphQL.Apollo.ServerOptions');
-        return err;
-    }
+        RK.logError(RK.LogSection.eGQL,'Apollo server failed',`format error: ${H.Helpers.getErrorString(formattedError)}`,{ stack },'GraphQL.Apollo.ServerOptions');
+        return formattedError;
+    },
 };
 
 function computeGQLQuery(req: Request): string | null {

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { buildPartialStateFailurePayload, IngestPartialState } from '../../graphql/schema/ingestion/resolvers/mutations/ingestData';
 
 /**

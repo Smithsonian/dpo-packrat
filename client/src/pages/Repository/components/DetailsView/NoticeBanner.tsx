@@ -61,7 +61,7 @@ const useStyles = makeStyles((theme: any) => ({
     },
 }));
 
-/* eslint-disable-next-line react/prop-types */
+ 
 const NoticeBanner: React.FC<NoticeBannerProps> = ({ state, title, messageHTML, messageText, className }) => {
     const classes = useStyles();
 

@@ -6,7 +6,12 @@
  */
 import create, { SetState, GetState } from 'zustand';
 import lodash from 'lodash';
-import path from 'path';
+// Browser-safe file-extension extraction (replaces Node's path.extname, which Vite does not
+// polyfill for the browser). Matches path.extname semantics for the filenames handled here.
+function extname(name: string): string {
+    const i = name.lastIndexOf('.');
+    return i > 0 ? name.slice(i) : '';
+}
 import { toast } from 'react-toastify';
 import { eVocabularySetID, eVocabularyID } from '@dpo-packrat/common';
 import { generateFileId } from '../utils/upload';
@@ -111,7 +116,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
         for (const file of acceptedFiles) {
             const id = generateFileId();
             const { name, size } = file;
-            const extension: string = (name.toLowerCase().endsWith('.svx.json')) ? '.svx.json' : path.extname(name);
+            const extension: string = (name.toLowerCase().endsWith('.svx.json')) ? '.svx.json' : extname(name);
 
             // Determine the asset type. Recognized extensions map directly. A zip is
             // cracked and classified from its contents; when those contents are
@@ -171,7 +176,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
         const id = generateFileId();
 
         const { name, size } = file;
-        const extension: string = (name.toLowerCase().endsWith('.svx.json')) ? '.svx.json' : path.extname(name);
+        const extension: string = (name.toLowerCase().endsWith('.svx.json')) ? '.svx.json' : extname(name);
         const { getAssetTypeForExtension, getInitialEntry } = useVocabularyStore.getState();
         let type = getAssetTypeForExtension(extension);
         if (!type)

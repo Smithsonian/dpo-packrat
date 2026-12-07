@@ -1,13 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import * as DBAPI from '../../db';
 import * as COMMON from '@dpo-packrat/common';
 import * as H from '../../utils/helpers';
 import { VocabularyCache } from '../../cache';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(4000);
-    done();
 });
 */
 enum eCacheTestMode {

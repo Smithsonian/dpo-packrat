@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { SystemObjectVersion as SystemObjectVersionBase } from '@prisma/client';
 import { SystemObjectVersionAssetVersionXref } from '..';
 import * as COMMON from '@dpo-packrat/common';

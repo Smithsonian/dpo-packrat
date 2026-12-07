@@ -1,6 +1,6 @@
-/* eslint-disable react/jsx-key */
+ 
 /* eslint-disable react/prop-types */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 
 import React from 'react';
 import { Box, Typography } from '@material-ui/core';

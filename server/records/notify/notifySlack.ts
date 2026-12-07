@@ -15,7 +15,7 @@ import { RateManager, RateManagerConfig, RateManagerResult, RateManagerMetrics }
 //#region TYPES & INTERFACES
 // declaring this empty for branding/clarity since it is used
 // for instances that are not related to the RateManager
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
+ 
 export interface SlackResult extends RateManagerResult {}
 
 interface SlackEntry {

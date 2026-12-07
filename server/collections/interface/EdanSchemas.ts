@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, camelcase */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { IDocument } from '../../types/voyager';
 
 // c.f. https://github.com/Smithsonian/edan-schemas

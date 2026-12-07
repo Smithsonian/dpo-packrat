@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Actor } from '../Actor';
 import * as DBC from '../../db/connection';
 import * as CACHE from '../../cache';

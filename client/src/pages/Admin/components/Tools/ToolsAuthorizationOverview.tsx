@@ -249,7 +249,7 @@ const ToolsAuthorizationOverview = (): React.ReactElement => {
     // -------------------------------------------------------------------
     useEffect(() => { fetchSummary(); }, [fetchSummary]);
 
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
+     
     const noop = useCallback(() => {}, []);
 
     // -------------------------------------------------------------------

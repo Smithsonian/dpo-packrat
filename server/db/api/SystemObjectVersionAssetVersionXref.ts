@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { SystemObjectVersionAssetVersionXref as SystemObjectVersionAssetVersionXrefBase } from '@prisma/client';
 import * as DBC from '../connection';
 import * as H from '../../utils/helpers';
@@ -116,8 +116,8 @@ export class SystemObjectVersionAssetVersionXref extends DBC.DBObject<SystemObje
         if (!idSystemObjectVersion)
             return null;
         try {
-            const versions: { idAsset: number, idAssetVersion: BigInt }[] | null =
-                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, idAssetVersion: BigInt }[]>`
+            const versions: { idAsset: number, idAssetVersion: bigint }[] | null =
+                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, idAssetVersion: bigint }[]>`
                 SELECT AV.idAsset AS 'idAsset', MAX(AV.idAssetVersion) AS 'idAssetVersion'
                 FROM SystemObjectVersionAssetVersionXref AS SOX
                 JOIN AssetVersion AS AV ON (SOX.idAssetVersion = AV.idAssetVersion)
@@ -144,8 +144,8 @@ export class SystemObjectVersionAssetVersionXref extends DBC.DBObject<SystemObje
         if (!idSystemObject)
             return null;
         try {
-            const versions: { idAsset: number, idAssetVersion: BigInt }[] | null =
-                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, idAssetVersion: BigInt }[]>`
+            const versions: { idAsset: number, idAssetVersion: bigint }[] | null =
+                await DBC.DBConnection.prisma.$queryRaw<{ idAsset: number, idAssetVersion: bigint }[]>`
                 SELECT AV.idAsset AS 'idAsset', MAX(AV.idAssetVersion) AS 'idAssetVersion'
                 FROM SystemObjectVersionAssetVersionXref AS SOX
                 JOIN AssetVersion AS AV ON (SOX.idAssetVersion = AV.idAssetVersion)

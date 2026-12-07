@@ -7,9 +7,8 @@ import { CSVParser, CSVTypes, CaptureDataPhotoCSVFields, ModelsCSVFields, Scenes
 const mockPath = (type: CSVTypes) => join(__dirname, `../../mock/utils/parser/mock.${type}.csv`);
 const mockPathJunk: string = join(__dirname, '../../mock/utils/parser/mock.junk.csv');
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 describe('CSVParser', () => {

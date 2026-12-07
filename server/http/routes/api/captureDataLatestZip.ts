@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 /**
  * GET /api/capture-data/:idSystemObject/latest-zip
  *

@@ -80,7 +80,7 @@ afterAll(async () => {
     // needs --forceExit. Only files that initialized it pay the cost; a later file
     // re-spawns lazily via the extractor's own retry. Loaded dynamically (as in prod).
     try {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
+         
         const em = require('../metadata/ExtractorImageExiftool');
         const cls = em && em.ExtractorImageExiftool;
         if (cls && cls.exiftoolInit === true) {

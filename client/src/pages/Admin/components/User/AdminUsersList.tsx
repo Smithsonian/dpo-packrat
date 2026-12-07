@@ -1,6 +1,5 @@
-/* eslint-disable react/display-name */
-/* eslint-disable import/no-unresolved */
-/* eslint-disable @typescript-eslint/ban-types */
+ 
+ 
 
 import React from 'react';
 import { Link } from 'react-router-dom';

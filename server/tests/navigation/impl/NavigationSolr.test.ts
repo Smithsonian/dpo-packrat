@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { NavigationSolr } from '../../../navigation/impl/NavigationSolr/NavigationSolr';
 import { NavigationFilter, MetadataFilter } from '../../../navigation/interface';
 import * as COMMON from '@dpo-packrat/common';

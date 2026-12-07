@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types, no-constant-condition */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as JOB from '../../interface';
 import { JobPackrat, JobIOResults } from  '../NS/JobPackrat';
 import * as DBAPI from '../../../db';

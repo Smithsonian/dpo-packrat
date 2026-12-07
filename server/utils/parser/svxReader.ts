@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as DBAPI from '../../db';
 import * as CACHE from '../../cache';
 import * as H from '../helpers';
@@ -191,8 +191,8 @@ export class SvxExtraction {
             const modelMatrix: THREE.Matrix4            = new THREE.Matrix4();
             const hasModelTranslation: boolean          = (model.translation && Array.isArray(model.translation)  && model.translation.length  >= 3) ?? false;
             const hasModelRotation: boolean             = (model.rotation    && Array.isArray(model.rotation)     && model.rotation.length     >= 4) ?? false;
-            const modelTranslation: THREE.Vector3       = hasModelTranslation ? new THREE.Vector3().fromArray(model.translation!) : new THREE.Vector3();              // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            const modelRotation: THREE.Quaternion       = hasModelRotation    ? new THREE.Quaternion().fromArray(model.rotation!) : new THREE.Quaternion();           // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const modelTranslation: THREE.Vector3       = hasModelTranslation ? new THREE.Vector3().fromArray(model.translation!) : new THREE.Vector3();               
+            const modelRotation: THREE.Quaternion       = hasModelRotation    ? new THREE.Quaternion().fromArray(model.rotation!) : new THREE.Quaternion();            
             modelMatrix.compose(modelTranslation, modelRotation, new THREE.Vector3().setScalar(1));
 
             // handle transformations applied at the "node" level for our model ... this can happen if the Voyager Story user edits the settings of a model
@@ -202,9 +202,9 @@ export class SvxExtraction {
                 const hasRotation: boolean              = (node.rotation    && Array.isArray(node.rotation)     && node.rotation.length     >= 4) ?? false;
                 const hasScale: boolean                 = (node.scale       && Array.isArray(node.scale)        && node.scale.length        >= 3) ?? false;
 
-                const nodeTranslation: THREE.Vector3    = hasTranslation ? new THREE.Vector3().fromArray(node.translation!) : new THREE.Vector3();              // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                const nodeRotation: THREE.Quaternion    = hasRotation    ? new THREE.Quaternion().fromArray(node.rotation!) : new THREE.Quaternion();           // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                const nodeScale: THREE.Vector3          = hasScale       ? new THREE.Vector3().fromArray(node.scale!)       : new THREE.Vector3().setScalar(1); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                const nodeTranslation: THREE.Vector3    = hasTranslation ? new THREE.Vector3().fromArray(node.translation!) : new THREE.Vector3();               
+                const nodeRotation: THREE.Quaternion    = hasRotation    ? new THREE.Quaternion().fromArray(node.rotation!) : new THREE.Quaternion();            
+                const nodeScale: THREE.Vector3          = hasScale       ? new THREE.Vector3().fromArray(node.scale!)       : new THREE.Vector3().setScalar(1);  
                 const nodeMatrix: THREE.Matrix4 = new THREE.Matrix4();
                 nodeMatrix.compose(nodeTranslation, nodeRotation, nodeScale);
                 modelMatrix.multiply(nodeMatrix);

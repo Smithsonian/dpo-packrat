@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { EdanCollection } from '../../collections/impl';
 
 // parseRetryAfter is a private static (TS-private only, reachable at runtime) — the pure part of the

@@ -16,9 +16,8 @@ const a6: string[] = ['one', 'two', 'three'];
 const RANDOM_FILE_SIZE: number = 10000;
 
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 describe('Utils: Helpers', () => {
@@ -477,7 +476,7 @@ describe('Utils: Helpers', () => {
         type testType = {
             map: Map<number, number>,
             set: Set<number>,
-            bigint: BigInt,
+            bigint: bigint,
             string: string,
             number: number,
             boolean: boolean,

@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 // Static companion to the assertion-count gate. ENFORCING: exits
 // non-zero (fails CI) on any finding — wired into the lint job.
 //

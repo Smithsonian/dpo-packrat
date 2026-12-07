@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 
 /**
  * RepositoryTreeHeader
@@ -81,13 +81,13 @@ const useStyles = makeStyles(({ palette, typography, breakpoints }) => createSty
 
 const metadataColumns = {
     [SO_NAME_COLUMN_HEADER]: {
-        width:  ( widths: { [name: string]: string }) => `${widths[SO_NAME_COLUMN_HEADER]}px` ?? '150px'
+        width:  ( widths: { [name: string]: string }) => `${widths[SO_NAME_COLUMN_HEADER]}px`
     }
 };
 for (const col in eMetadata) {
     metadataColumns[eMetadata[col]] =  {
         width: (
-            widths: { [name: string]: string }) => `${widths[eMetadata[col]]}px` ?? '50px'
+            widths: { [name: string]: string }) => `${widths[eMetadata[col]]}px`
     };
 }
 

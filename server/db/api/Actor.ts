@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Actor as ActorBase, SystemObject as SystemObjectBase } from '@prisma/client';
 import { SystemObject, SystemObjectBased } from '..';
 import * as DBC from '../connection';

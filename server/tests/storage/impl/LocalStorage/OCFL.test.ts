@@ -29,11 +29,10 @@ beforeAll(() => {
     });
 });
 
-afterAll(async done => {
+afterAll(async () => {
     RK.logInfo(RK.LogSection.eTEST,'after all',`Removing test storage root from ${path.resolve(testStorageRoot)}`,{},'Tests.Storage.OCFL');
     await H.Helpers.removeDirectory(testStorageRoot, true);
     // await H.Helpers.sleep(2000);
-    done();
 });
 
 describe('OCFL Setup', () => {

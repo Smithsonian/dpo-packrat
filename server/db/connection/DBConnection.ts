@@ -1,10 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { PrismaClient } from '@prisma/client';
 import { ASL, LocalStore } from '../../utils/localStore';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 
-export type PrismaClientTrans = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use'>;
+export type PrismaClientTrans = Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;
 
 export class DBConnection {
     private static dbConnection: DBConnection;

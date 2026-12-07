@@ -30,7 +30,7 @@ function registerTrace(result: any, traceId: string): void {
 }
 
 class PRApolloClient extends ApolloClient<NormalizedCacheObject> {
-    constructor(options: ApolloClientOptions<NormalizedCacheObject>) { // eslint-disable-line @typescript-eslint/no-useless-constructor
+    constructor(options: ApolloClientOptions<NormalizedCacheObject>) {  
         super(options);
     }
 

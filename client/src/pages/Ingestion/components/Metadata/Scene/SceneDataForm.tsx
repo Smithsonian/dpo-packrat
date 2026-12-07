@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import React from 'react';
 import { Box, Checkbox, Tooltip, Typography, Table, TableBody, TableCell, TableContainer, TableRow, Paper } from '@material-ui/core';

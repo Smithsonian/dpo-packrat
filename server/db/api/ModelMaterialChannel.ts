@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { ModelMaterialChannel as ModelMaterialChannelBase, Prisma } from '@prisma/client';
 import { ModelMaterial } from '..';
 import * as DBC from '../connection';

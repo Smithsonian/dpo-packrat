@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Button, Select, MenuItem, Typography } from '@material-ui/core';

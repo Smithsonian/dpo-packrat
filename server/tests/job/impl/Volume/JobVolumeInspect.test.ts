@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 /**
  * JobVolumeInspect unit tests — exercise the standalone inspection pipeline
  * against pre-generated synthesized fixtures. The DB / workflow lifecycle is
@@ -86,7 +86,7 @@ describe('JobVolumeInspect — DICOM inspector', () => {
         expect(dcmName).toBeTruthy();
         const entry = dcmName ? zip.file(dcmName) : null;
         expect(entry).toBeTruthy();
-        const dcmBuf: Buffer = await entry!.async('nodebuffer'); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        const dcmBuf: Buffer = await entry!.async('nodebuffer');  
 
         const dcmPath: string = path.join(tempStaging, 'one.dcm');
         await fs.writeFile(dcmPath, dcmBuf);
@@ -261,7 +261,7 @@ describe('JobVolumeInspect — missing slices are fatal', () => {
         const gapNames: string[] = ['slice_0000.dcm', 'slice_0001.dcm', 'slice_0002.dcm', 'slice_0004.dcm'];
         const gapZip = new JSZip();
         for (let i = 0; i < names.length; i++) {
-            const data: Buffer = await src.file(names[i])!.async('nodebuffer'); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const data: Buffer = await src.file(names[i])!.async('nodebuffer');  
             gapZip.file(gapNames[i] ?? `slice_${String(i).padStart(4, '0')}.dcm`, data);
         }
         const outBuf: Buffer = await gapZip.generateAsync({ type: 'nodebuffer' });

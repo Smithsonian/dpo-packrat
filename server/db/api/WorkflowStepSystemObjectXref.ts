@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { WorkflowStepSystemObjectXref as WorkflowStepSystemObjectXrefBase } from '@prisma/client';
 import * as DBC from '../connection';
 import { RecordKeeper as RK } from '../../records/recordKeeper';

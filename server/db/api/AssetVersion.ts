@@ -115,8 +115,8 @@ export class AssetVersion extends DBC.DBObject<AssetVersionBase> implements Asse
         if (!idAsset)
             return null;
         try {
-            const VersionInfo: [{ Version: BigInt }] =
-                await DBC.DBConnection.prisma.$queryRaw<[{ Version: BigInt }]>`
+            const VersionInfo: [{ Version: bigint }] =
+                await DBC.DBConnection.prisma.$queryRaw<[{ Version: bigint }]>`
                 SELECT IFNULL(MAX(AV.Version), 0) + 1 AS 'Version'
                 FROM AssetVersion AS AV
                 WHERE AV.idAsset = ${idAsset};`;
@@ -555,8 +555,8 @@ export class AssetVersion extends DBC.DBObject<AssetVersionBase> implements Asse
 
     static async countStorageKeyStaging(StorageKeyStaging: string, Ingested: boolean | null = false, Retired: boolean = false): Promise<number | null> {
         try {
-            const storageKeyStagingCount: { RowCount: BigInt }[] =
-                await DBC.DBConnection.prisma.$queryRaw<{ RowCount: BigInt }[]>`
+            const storageKeyStagingCount: { RowCount: bigint }[] =
+                await DBC.DBConnection.prisma.$queryRaw<{ RowCount: bigint }[]>`
                 SELECT COUNT(*) AS 'RowCount'
                 FROM AssetVersion AS AV
                 JOIN SystemObject AS SO ON (AV.idAssetVersion = SO.idAssetVersion)

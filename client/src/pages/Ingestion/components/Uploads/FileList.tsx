@@ -3,7 +3,7 @@
  *
  * This component renders file list used in UploadList and UploadCompleteList components.
  */
-import { AnimatePresence, AnimatePresenceProps } from 'framer-motion/dist/framer-motion';
+import { AnimatePresence, AnimatePresenceProps } from 'framer-motion';
 import React from 'react';
 import { FileId, FileUploadStatus, IngestionFile, useUploadStore, useVocabularyStore, VocabularyOption } from '../../../../store';
 import { eVocabularySetID } from '@dpo-packrat/common';

@@ -820,7 +820,7 @@ export class ModelMigration {
             RK.logInfo(RK.LogSection.eMIG,'model migration',`${context}${message}`,{},'Utils.Stream.Line');
     }
 
-    private returnStatus(context: string, success: boolean, message: string | undefined, props?: any, err?: any): H.IOResults { // eslint-disable-line @typescript-eslint/no-explicit-any
+    private returnStatus(context: string, success: boolean, message: string | undefined, props?: any, err?: any): H.IOResults {  
         if (!success)
             this.logStatus(context, success, message, err);
         return { success, error: message, ...props };

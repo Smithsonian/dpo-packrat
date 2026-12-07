@@ -70,10 +70,9 @@ class TestSuiteUtils {
         ASL.enterWith(this.adminLS);
     };
 
-    private afterAll = async (done: () => void): Promise<void> => {
+    private afterAll = async (): Promise<void> => {
         jest.restoreAllMocks();
         await DBC.DBConnection.disconnect();
-        done();
     };
 
     createUserInput = (): CreateUserInput => {

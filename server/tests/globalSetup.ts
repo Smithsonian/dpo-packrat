@@ -46,7 +46,7 @@ async function noticeIfDatabaseUnreachable(): Promise<void> {
         socket.once('error', () => finish(false));
     });
     if (!reachable)
-        // eslint-disable-next-line no-console
+         
         console.error(
             `\n[test-preflight] No database reachable at ${host}:${port}.\n` +
             'The suite needs a seeded Packrat_test. Either:\n' +

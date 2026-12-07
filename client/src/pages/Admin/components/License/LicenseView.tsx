@@ -1,8 +1,7 @@
-/* eslint-disable react/display-name */
-/* eslint-disable import/no-unresolved */
-/* eslint-disable @typescript-eslint/ban-types */
+ 
+ 
 /* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';

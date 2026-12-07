@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import { Box, Typography, Button, Tooltip } from '@material-ui/core';
 import clsx from 'clsx';
@@ -80,8 +80,9 @@ function ObjectVersionsTable(props: ObjectVersionsTableProps): React.ReactElemen
     };
 
     let onAddVersion = () => {};
-    if (data && data.getAssetDetailsForSystemObject?.assetDetailRows?.[0]) {
-        const { idAsset } = data.getAssetDetailsForSystemObject?.assetDetailRows?.[0];
+    const assetDetailRow = data?.getAssetDetailsForSystemObject?.assetDetailRows?.[0];
+    if (assetDetailRow) {
+        const { idAsset } = assetDetailRow;
         onAddVersion = () => {
             onUploaderOpen(eIngestionMode.eUpdate, { idAsset });
         };

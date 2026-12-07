@@ -70,12 +70,18 @@ describe('AuditFactory.emitSemantic', () => {
 
 describe('License.update emits eActionLicenseUpdate', () => {
     let emitSpy: jest.SpyInstance;
-    let updateSpy: jest.SpyInstance;
+    let updateSpy: jest.Mock;
 
     beforeEach(() => {
         emitSpy = jest.spyOn(AuditFactory, 'emitSemantic').mockResolvedValue(true);
-        updateSpy = jest.spyOn(DBC.DBConnection.prisma.license, 'update')
-            .mockResolvedValue({ idLicense: 1, Name: 'New', Description: 'd2', RestrictLevel: 30 } as unknown as Awaited<ReturnType<typeof DBC.DBConnection.prisma.license.update>>);
+        updateSpy = jest.fn().mockResolvedValue({ idLicense: 1, Name: 'New', Description: 'd2', RestrictLevel: 30 });
+        // Mock the stable DBConnection.prisma getter. Prisma 5+ returns fresh model delegates per
+        // access, so spying prisma.license.update directly does not intercept — the real update would
+        // run and corrupt License data in the shared test DB. $transaction invokes its callback so the
+        // withAuditTransaction wrapper (isFullPrismaClient + $transaction) drives the mock, not a real tx.
+        const mockPrisma: any = { license: { update: updateSpy } };
+        mockPrisma.$transaction = (cb: any) => Promise.resolve(cb(mockPrisma));
+        jest.spyOn(DBC.DBConnection, 'prisma', 'get').mockReturnValue(mockPrisma);
         // DBObject.update calls audit() too — stub the legacy audit pathway.
         jest.spyOn(AuditFactory, 'audit').mockResolvedValue(true);
     });
@@ -112,8 +118,9 @@ describe('Identifier.update emits eActionEDANIDChange when EDAN type involved', 
 
     beforeEach(() => {
         emitSpy = jest.spyOn(AuditFactory, 'emitSemantic').mockResolvedValue(true);
-        jest.spyOn(DBC.DBConnection.prisma.identifier, 'update')
-            .mockResolvedValue({ idIdentifier: 1 } as unknown as Awaited<ReturnType<typeof DBC.DBConnection.prisma.identifier.update>>);
+        const mockPrisma: any = { identifier: { update: jest.fn().mockResolvedValue({ idIdentifier: 1 }) } };
+        mockPrisma.$transaction = (cb: any) => Promise.resolve(cb(mockPrisma));
+        jest.spyOn(DBC.DBConnection, 'prisma', 'get').mockReturnValue(mockPrisma);
         jest.spyOn(CACHE.VocabularyCache, 'vocabularyByEnum').mockImplementation(async (e) => {
             if (e === COMMON.eVocabularyID.eIdentifierIdentifierTypeEdanRecordID)
                 return { idVocabulary: EDAN_VOCAB } as unknown as DBAPI.Vocabulary;
@@ -161,8 +168,9 @@ describe('Scene QC transitions emit semantic rows', () => {
 
     beforeEach(() => {
         emitSpy = jest.spyOn(AuditFactory, 'emitSemantic').mockResolvedValue(true);
-        jest.spyOn(DBC.DBConnection.prisma.scene, 'update')
-            .mockResolvedValue({ idScene: 1 } as unknown as Awaited<ReturnType<typeof DBC.DBConnection.prisma.scene.update>>);
+        const mockPrisma: any = { scene: { update: jest.fn().mockResolvedValue({ idScene: 1 }) } };
+        mockPrisma.$transaction = (cb: any) => Promise.resolve(cb(mockPrisma));
+        jest.spyOn(DBC.DBConnection, 'prisma', 'get').mockReturnValue(mockPrisma);
         jest.spyOn(AuditFactory, 'audit').mockResolvedValue(true);
     });
     afterEach(() => jest.restoreAllMocks());
