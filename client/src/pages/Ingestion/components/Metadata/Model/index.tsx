@@ -31,8 +31,7 @@ import lodash from 'lodash';
 import { toast } from 'react-toastify';
 
 // icons
-import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from '@material-ui/icons';
 
 const useStyles = makeStyles(({ palette }) => ({
     container: {

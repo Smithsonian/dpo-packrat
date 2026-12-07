@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, IconButton, Box, Typography, Link } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
-import CloseIcon from '@material-ui/icons/Close';
+import { Close as CloseIcon } from '@material-ui/icons';
 import { IWorkflowReportEvent, IWorkflowReportRef } from '@dpo-packrat/common';
 import { NewTabLink } from '../../../../components';
 import { getDetailsUrlForObject } from '../../../../utils/repository';

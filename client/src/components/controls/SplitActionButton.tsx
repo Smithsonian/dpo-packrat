@@ -6,7 +6,7 @@ import {
     MenuItem,
 } from '@material-ui/core';
 import { ButtonProps } from '@material-ui/core/Button';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
+import { ArrowDropDown as ArrowDropDownIcon } from '@material-ui/icons';
 
 // ----------------------------------------------------------------
 // Generic SplitActionButton

@@ -5,9 +5,13 @@ import { useWorkflowStore, useVocabularyStore, useUsersStore, ePaginationChange 
 import { getWorkflowFilterOptions } from '../WorkflowFilterOptions';
 import { LoadingButton } from '../../../../components';
 import { Colors } from '../../../../theme';
-import DatePicker from 'react-datepicker';
+import ReactDatePicker from 'react-datepicker';
 import parseISO from 'date-fns/parseISO';
 import '../../../../global/datepicker.css';
+
+// react-datepicker ships CommonJS; the bundler can surface the module namespace as the
+// default export, so normalize to the component itself before using it in JSX.
+const DatePicker = (ReactDatePicker as unknown as { default?: typeof ReactDatePicker }).default ?? ReactDatePicker;
 
 const useStyles = makeStyles(({ palette }) => ({
     selectContainer: {

@@ -18,7 +18,7 @@ import RepositoryFilterView from '../../../../Repository/components/RepositoryFi
 import RepositoryTreeView from '../../../../Repository/components/RepositoryTreeView';
 import { isValidParentChildRelationship } from '../../../../../utils/repository';
 import { useRepositoryStore } from '../../../../../store/repository';
-import CloseIcon from '@material-ui/icons/Close';
+import { Close as CloseIcon } from '@material-ui/icons';
 import { DebounceInput } from 'react-debounce-input';
 import { IoIosSearch } from 'react-icons/io';
 import { Colors } from '../../../../../theme';

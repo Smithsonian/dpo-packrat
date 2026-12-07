@@ -18,7 +18,7 @@ import { getDownloadAllAssetsUrlForObject } from '../../../../../utils/repositor
 import { formatBytes } from '../../../../../utils/upload';
 import { sharedButtonProps, formatDate, formatDateAndTime } from '../../../../../utils/shared';
 import React, { useEffect, useState } from 'react';
-import MUIDataTable from 'mui-datatables';
+import MUIDataTableDefault from 'mui-datatables';
 import { CheckCircleOutline, GetApp } from '@material-ui/icons';
 import { createMuiTheme, MuiThemeProvider } from '@material-ui/core/styles';
 import clsx from 'clsx';
@@ -27,6 +27,8 @@ import API from '../../../../../api';
 import { truncateMiddleWithEllipses } from '../../../../../constants';
 import { eIngestionMode } from '../../../../../constants';
 import { UploadReferences } from '../../../../../store';
+
+const MUIDataTable = (MUIDataTableDefault as unknown as { default?: typeof MUIDataTableDefault }).default ?? MUIDataTableDefault;
 
 export const useStyles = makeStyles(({ palette }) => ({
     btn: {

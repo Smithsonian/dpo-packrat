@@ -7,11 +7,15 @@ import React from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import { useRepositoryStore } from '../../../../store';
-import DatePicker from 'react-datepicker';
+import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../../../../global/datepicker.css';
 import parseISO from 'date-fns/parseISO';
 import { HOME_ROUTES } from '../../../../constants';
+
+// react-datepicker ships CommonJS; the bundler can surface the module namespace as the
+// default export, so normalize to the component itself before using it in JSX.
+const DatePicker = (ReactDatePicker as unknown as { default?: typeof ReactDatePicker }).default ?? ReactDatePicker;
 
 const useStyles = makeStyles(({ palette }) => ({
     label: {

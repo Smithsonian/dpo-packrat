@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import React from 'react';
 import { Colors } from '../../theme';
 import { Link } from 'react-router-dom';
-import ArrowRightIcon from '@material-ui/icons/ArrowRight';
+import { ArrowRight as ArrowRightIcon } from '@material-ui/icons';
 import { toTitleCase } from '../../constants/helperfunctions';
 
 const useStyles = makeStyles(({ palette }) => ({

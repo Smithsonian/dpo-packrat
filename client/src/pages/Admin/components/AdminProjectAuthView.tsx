@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Box, Button, Select, MenuItem, Typography, IconButton, Switch, FormControlLabel } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { Delete as DeleteIcon } from '@material-ui/icons';
 import { makeStyles, createStyles } from '@material-ui/core/styles';
 import { useParams, useLocation, useNavigate } from 'react-router';
 import GenericBreadcrumbsView from '../../../components/shared/GenericBreadcrumbsView';

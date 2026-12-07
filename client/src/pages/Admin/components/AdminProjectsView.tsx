@@ -14,7 +14,7 @@ import GenericBreadcrumbsView from '../../../components/shared/GenericBreadcrumb
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../../../store';
-import Clear from '@material-ui/icons/Clear';
+import { Clear } from '@material-ui/icons';
 import DataTable from './shared/DataTable';
 import { DataTableOptions } from '../../../types/component';
 import clsx from 'clsx';

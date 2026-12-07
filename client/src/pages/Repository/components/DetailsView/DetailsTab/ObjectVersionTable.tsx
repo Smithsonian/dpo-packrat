@@ -9,7 +9,7 @@ import { truncateWithEllipses, eIngestionMode } from '../../../../../constants/h
 import { rollbackSystemObjectVersion, useObjectAssets } from '../../../hooks/useDetailsView';
 import { useStyles } from './AssetGrid';
 import { PublishedStateEnumToString, eSystemObjectType } from '@dpo-packrat/common';
-import GetAppIcon from '@material-ui/icons/GetApp';
+import { GetApp as GetAppIcon } from '@material-ui/icons';
 import { SystemObjectVersion } from '../../../../../types/graphql';
 import { toast } from 'react-toastify';
 import { toastError } from '../../../../../utils/toastError';
