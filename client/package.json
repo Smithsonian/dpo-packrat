@@ -29,7 +29,7 @@
   "dependencies": {
     "@apollo/client": "3.6.9",
     "@date-io/date-fns": "1.3.13",
-    "@dpo-packrat/common": "0.9.44",
+    "@dpo-packrat/common": "0.9.47",
     "@material-ui/core": "4.11.0",
     "@material-ui/data-grid": "4.0.0-alpha.33",
     "@material-ui/icons": "4.9.1",
