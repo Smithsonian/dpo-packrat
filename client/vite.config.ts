@@ -15,7 +15,8 @@ export default defineConfig({
         alias: { '@dpo-packrat/common': path.resolve(import.meta.dirname, '../common/build/index.js') },
     },
     // host:true binds 0.0.0.0 so the container's published port is reachable through the
-    // reverse proxy; allowedHosts lets the dev server answer the *.si.edu staging vhost.
+    // reverse proxy, which forwards the real Host header; allowedHosts lets the dev server
+    // answer the *.si.edu staging vhost (and localhost for on-box health checks).
     server: { port: 3000, host: true, allowedHosts: ['.si.edu', 'localhost'] },
     build: { outDir: 'build', emptyOutDir: true },
     test: { environment: 'jsdom', globals: true },
