@@ -186,16 +186,31 @@ jobs:
         if: ${{contains(github.ref, 'develop') || contains(github.ref, 'master')}}
         run: |
           echo Tagging with ${{ steps.prepare-tag.outputs.tag }}
-          docker tag packrat-server:latest packrat-server:${{ steps.prepare-tag.outputs.tag }}
-          docker tag packrat-client:latest packrat-client:${{ steps.prepare-tag.outputs.tag }}
-          docker tag packrat-proxy:latest packrat-proxy:${{ steps.prepare-tag.outputs.tag }}
+          if [ ${{ contains(github.ref, 'master') }} = true ]; then
+            # Prod build (docker-compose.deploy.yml) emits server/client/solr -prod images
+            # tagged with the short SHA via IMAGE_TAG; there is no prod proxy image.
+            sha=${GITHUB_SHA:0:7}
+            docker tag packrat-server-prod:$sha packrat-server-prod:${{ steps.prepare-tag.outputs.tag }}
+            docker tag packrat-client-prod:$sha packrat-client-prod:${{ steps.prepare-tag.outputs.tag }}
+            docker tag packrat-solr-prod:$sha packrat-solr-prod:${{ steps.prepare-tag.outputs.tag }}
+          else
+            # Dev build (docker-compose.dev.yml) emits plain-named images at :latest.
+            docker tag packrat-server:latest packrat-server:${{ steps.prepare-tag.outputs.tag }}
+            docker tag packrat-client:latest packrat-client:${{ steps.prepare-tag.outputs.tag }}
+            docker tag packrat-proxy:latest packrat-proxy:${{ steps.prepare-tag.outputs.tag }}
+          fi
 
       # Runs commands post-build
       - name: Build cleanup
         if: ${{contains(github.ref, 'develop') || contains(github.ref, 'master')}}
         run: |
           echo Cleaning up redundant tags
-          docker rmi packrat-server:latest packrat-client:latest packrat-proxy:latest
+          if [ ${{ contains(github.ref, 'master') }} = true ]; then
+            sha=${GITHUB_SHA:0:7}
+            docker rmi packrat-server-prod:$sha packrat-client-prod:$sha packrat-solr-prod:$sha
+          else
+            docker rmi packrat-server:latest packrat-client:latest packrat-proxy:latest
+          fi
           docker images
 
       # Pushes built images to container registry
