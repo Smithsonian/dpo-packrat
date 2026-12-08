@@ -6,7 +6,7 @@ import { Box, TextField, Button, Select, MenuItem, InputLabel, FormControl, Icon
 import { makeStyles, createStyles } from '@material-ui/core/styles';
 import { User_Status } from '../../../../types/graphql';
 import { useNavigate } from 'react-router-dom';
-import Clear from '@material-ui/icons/Clear';
+import { Clear } from '@material-ui/icons';
 
 const useStyles = makeStyles(({ typography, palette }) => createStyles({
     searchUsersFilterButton: {

@@ -117,7 +117,7 @@ function Header(): React.ReactElement {
     }, [search, updateSearch]);
 
     const onLogout = async (): Promise<void> => {
-        const isConfirmed = global.confirm('Are you sure you want to logout?');
+        const isConfirmed = window.confirm('Are you sure you want to logout?');
         if (!isConfirmed) return;
 
         try {

@@ -30,6 +30,10 @@ location /server {
 
 location / {
     proxy_pass http://client-dev;
+    # Forward the real client Host (e.g. packrat-test.si.edu) rather than nginx's
+    # default upstream name ("client-dev"); the Vite dev server validates it against
+    # server.allowedHosts.
+    proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Real-Port $remote_port;
 }

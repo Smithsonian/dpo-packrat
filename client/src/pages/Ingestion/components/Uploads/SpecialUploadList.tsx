@@ -8,7 +8,7 @@
  */
 import { Box, Typography, Button, IconButton } from '@material-ui/core';
 import React, { useEffect } from 'react';
-import Dropzone from 'react-dropzone';
+import DropzoneDefault from 'react-dropzone';
 import { BsCloudUpload } from 'react-icons/bs';
 import { Colors } from '../../../../theme';
 import { FieldType } from '../../../../components';
@@ -16,11 +16,13 @@ import FileList from './FileList';
 import UploadListHeader from './UploadListHeader';
 import { eIngestionMode, HOME_ROUTES, resolveSubRoute, INGESTION_ROUTE } from '../../../../constants';
 import { UploadReferences, IngestionFile, useUploadStore } from '../../../../store';
-import CloseIcon from '@material-ui/icons/Close';
-import KeepAlive from 'react-activation';
+import { Close as CloseIcon } from '@material-ui/icons';
+import { KeepAlive } from 'react-activation';
 import { UploadCompleteEvent, UploadEvents, UploadEventType, UploadFailedEvent, UploadProgressEvent, UploadSetCancelEvent } from '../../../../utils/events';
 import { useNavigate } from 'react-router';
 import { useUploadListStyles } from './UploadList';
+
+const Dropzone = (DropzoneDefault as unknown as { default?: typeof DropzoneDefault }).default ?? DropzoneDefault;
 
 type UploadListProps = {
     open: () => void;

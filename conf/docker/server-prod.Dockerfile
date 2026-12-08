@@ -13,7 +13,7 @@ RUN apk update
 RUN apk add git
 
 # Install dependencies and build production
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 600000 || (yarn cache clean && yarn install --frozen-lockfile --network-timeout 600000)
 RUN yarn build:prod
 
 # Server's production image; add a work directory and copy from base

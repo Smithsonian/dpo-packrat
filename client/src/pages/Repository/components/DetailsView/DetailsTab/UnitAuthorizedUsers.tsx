@@ -1,9 +1,8 @@
  
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Button, Select, MenuItem, Typography } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
-import IconButton from '@material-ui/core/IconButton';
+import { Box, Button, Select, MenuItem, Typography, IconButton } from '@material-ui/core';
+import { Delete as DeleteIcon } from '@material-ui/icons';
 import { makeStyles, createStyles } from '@material-ui/core/styles';
 import { toast } from 'react-toastify';
 import { toastError } from '../../../../../utils/toastError';

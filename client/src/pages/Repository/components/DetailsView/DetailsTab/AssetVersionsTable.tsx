@@ -15,7 +15,7 @@ import { formatDate, formatDateAndTime } from '../../../../../utils/shared';
 import { formatBytes } from '../../../../../utils/upload';
 import { useObjectVersions, rollbackAssetVersion } from '../../../hooks/useDetailsView';
 import { useStyles } from './AssetGrid';
-import GetAppIcon from '@material-ui/icons/GetApp';
+import { GetApp as GetAppIcon } from '@material-ui/icons';
 import API from '../../../../../api';
 import { truncateWithEllipses, truncateMiddleWithEllipses } from '../../../../../constants/helperfunctions';
 import { MdExpandMore, MdExpandLess } from 'react-icons/md';

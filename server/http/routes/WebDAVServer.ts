@@ -484,7 +484,11 @@ class WebDAVFileSystem extends webdav.FileSystem {
 
         let writeLock: SemaphoreInterface | undefined = this.writeSemaphoreMap.get(idSystemObject);
         if (writeLock === undefined) {
-            writeLock = withTimeout(new Semaphore(1), 2000); // wait 2 seconds for this writeLock
+            // Wait up to 5s per attempt (×5 retries ≈ 25s) for this writeLock. Voyager writes a
+            // scene's thumbnails (thumb/low/medium/high) as concurrent WebDAV PUTs, which this
+            // lock serializes per system object; the longer window keeps later PUTs from timing
+            // out while earlier ingests finish — robustness over speed.
+            writeLock = withTimeout(new Semaphore(1), 5000);
             this.writeSemaphoreMap.set(idSystemObject, writeLock);
         }
 

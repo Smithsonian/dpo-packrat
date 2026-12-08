@@ -7,7 +7,7 @@
  * This component renders file list item used in FileListItem component.
  */
 import { Box, MenuItem, Select, Tooltip, Typography } from '@material-ui/core';
-import WarningRoundedIcon from '@material-ui/icons/WarningRounded';
+import { WarningRounded as WarningRoundedIcon } from '@material-ui/icons';
 import { green, grey, red } from '@material-ui/core/colors';
 import { fade, makeStyles, createStyles } from '@material-ui/core/styles';
 import { motion } from 'framer-motion';

@@ -14,7 +14,7 @@ import { eSubjectUnitIdentifierSortColumns } from '@dpo-packrat/common';
 import DataTable from '../shared/DataTable';
 import { DataTableOptions } from '../../../../types/component';
 import clsx from 'clsx';
-import Clear from '@material-ui/icons/Clear';
+import { Clear } from '@material-ui/icons';
 import { ePaginationChange } from '../../../../store';
 import { EmptyTable } from '../../../../components';
 import { useAdminSubjectStore } from '../../store/adminSubject';

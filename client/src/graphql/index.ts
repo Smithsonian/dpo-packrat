@@ -85,7 +85,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
             console.log(`[GraphQL error]: Message: ${message}, Location: ${JSON.stringify(locations)}, Path: ${path}`);
             if (message.includes(authenticationFailureMessage)) {
                 if (!sentToLogin) {
-                    global.alert(loginMessage);
+                    window.alert(loginMessage);
                     window.location.href = ROUTES.LOGIN;
                     sentToLogin = true;
                 }
@@ -115,7 +115,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
             }
 
             if (redirectToLogin) {
-                global.alert(loginMessage);
+                window.alert(loginMessage);
                 window.location.href = ROUTES.LOGIN;
                 sentToLogin = true;
             }

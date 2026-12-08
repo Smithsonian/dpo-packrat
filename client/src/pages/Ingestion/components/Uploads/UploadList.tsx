@@ -9,7 +9,7 @@
 import { Box, Typography, Button } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import React, { useState, useEffect } from 'react';
-import Dropzone from 'react-dropzone';
+import DropzoneDefault from 'react-dropzone';
 import { BsCloudUpload } from 'react-icons/bs';
 import { useUploadStore } from '../../../../store';
 import { Colors } from '../../../../theme';
@@ -18,6 +18,8 @@ import { scrollBarProperties } from '../../../../utils/shared';
 import FileList from './FileList';
 import UploadListHeader from './UploadListHeader';
 import { eIngestionMode } from '../../../../constants';
+
+const Dropzone = (DropzoneDefault as unknown as { default?: typeof DropzoneDefault }).default ?? DropzoneDefault;
 
 export const useUploadListStyles = makeStyles(({ palette, typography }) => ({
     container: {

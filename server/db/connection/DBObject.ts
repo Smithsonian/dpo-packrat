@@ -111,8 +111,7 @@ export abstract class DBObject<T> {
         for (let retry = 1; retry <= DB_OPERATION_RETRIES; retry++) {
             const ok = await withAuditTransaction(async () => {
                 if (!await this.createManyWorker<T>(data)) return false;
-                for (const dataItem of data)
-                    if (!await dataItem.audit(eEventKey.eDBCreate)) return false;
+                if (!await DBObject.auditCreateMany(data)) return false;
                 return true;
             });
             if (ok) return true;
@@ -120,6 +119,54 @@ export abstract class DBObject<T> {
                 await H.Helpers.sleep(DB_OPERATION_RETRY_DELAY);
         }
         return false;
+    }
+
+    // Emit audit coverage for a createMany batch. Log-only entity types (e.g.
+    // Metadata) collapse to one batch marker per owning SystemObject: Prisma's
+    // createMany backfills no primary keys, so a per-row audit would emit one
+    // idObject:0 line per item. Other types keep the per-row eDBCreate audit.
+    private static async auditCreateMany<T>(data: DBObject<T>[]): Promise<boolean> {
+        if (data.length === 0)
+            return true;
+        const eObjectType: eDBObjectType = DBObjectNameToType(data[0].fetchTableName());
+        if (!AuditFactory.isLogOnly(eObjectType)) {
+            for (const dataItem of data)
+                if (!await dataItem.audit(eEventKey.eDBCreate)) return false;
+            return true;
+        }
+        for (const group of DBObject.groupBulkCreateByOwner(data))
+            if (!await AuditFactory.auditBulkCreate(eObjectType, group.count, group.idSystemObject, group.context))
+                return false;
+        return true;
+    }
+
+    // Group a bulk batch by its owning SystemObject so each owner gets one marker
+    // carrying its row count and distinct parent context. Rows that carry no
+    // idSystemObject collapse into a single unowned bucket (null owner), which
+    // auditBulkCreate emits as a log-only line. Metadata — the sole createMany
+    // caller — shares one idSystemObject per batch, so this yields one marker.
+    private static groupBulkCreateByOwner<T>(data: DBObject<T>[]): Array<{ idSystemObject: number | null; count: number; context: Record<string, unknown> }> {
+        const groups: Map<number, { count: number; parents: Set<number> }> = new Map<number, { count: number; parents: Set<number> }>();
+        for (const item of data) {
+            const row = item as unknown as { idSystemObject?: number | null; idSystemObjectParent?: number | null };
+            const owner: number = (typeof row.idSystemObject === 'number' && row.idSystemObject > 0) ? row.idSystemObject : 0;
+            let group = groups.get(owner);
+            if (!group) {
+                group = { count: 0, parents: new Set<number>() };
+                groups.set(owner, group);
+            }
+            group.count++;
+            if (typeof row.idSystemObjectParent === 'number' && row.idSystemObjectParent > 0)
+                group.parents.add(row.idSystemObjectParent);
+        }
+        const out: Array<{ idSystemObject: number | null; count: number; context: Record<string, unknown> }> = [];
+        for (const [owner, group] of groups) {
+            const context: Record<string, unknown> = {};
+            if (group.parents.size > 0)
+                context.idSystemObjectParent = group.parents.size === 1 ? [...group.parents][0] : [...group.parents];
+            out.push({ idSystemObject: owner > 0 ? owner : null, count: group.count, context });
+        }
+        return out;
     }
 
     private logSuccess(method: string, retry: number): boolean {

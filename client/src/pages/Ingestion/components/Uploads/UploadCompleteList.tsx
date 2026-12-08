@@ -10,7 +10,8 @@ import { Box, Typography } from '@material-ui/core';
 import React, { useEffect, useRef, useState } from 'react';
 import API from '../../../../api';
 import { FieldType } from '../../../../components';
-import { parseAssetVersionToState, useUploadStore } from '../../../../store';
+import { parseAssetVersionToState, useUploadStore, useVocabularyStore } from '../../../../store';
+import { eVocabularyID } from '@dpo-packrat/common';
 import { GetUploadedAssetVersionDocument } from '../../../../types/graphql';
 import FileList from './FileList';
 import { makeStyles } from '@material-ui/core/styles';
@@ -58,6 +59,10 @@ function UploadCompleteList(props: UploadListCompleteProps): React.ReactElement 
     const classes = useStyles();
 
     const { completed, loadCompleted } = useUploadStore();
+    const { getVocabularyId } = useVocabularyStore();
+    // Only volumetric capture data is inspected — the server triggers the inspection job solely
+    // for this asset type — so only those uploads have a result to poll for.
+    const volumetricAssetTypeId = getVocabularyId(eVocabularyID.eAssetAssetTypeCaptureDataSetVolumetric);
     const { data, loading, error, refetch } = useQuery(GetUploadedAssetVersionDocument, { fetchPolicy: 'network-only' });
 
     // Inspection warnings per completed file (keyed by IngestionFile.id === String(idAssetVersion)).
@@ -70,8 +75,9 @@ function UploadCompleteList(props: UploadListCompleteProps): React.ReactElement 
     useEffect(() => {
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
-        const MAX_ATTEMPTS = 15;      // ~30s at 2s/poll; then give up (non-volumetric zip or failed inspection)
-        const isPending = (f: { id: string; name: string }): boolean => /\.zip$/i.test(f.name) && !resolvedRef.current.has(f.id);
+        const MAX_ATTEMPTS = 15;      // ~30s at 2s/poll; then give up if inspection never completes
+        const isPending = (f: { id: string; type: number }): boolean =>
+            volumetricAssetTypeId !== null && f.type === volumetricAssetTypeId && !resolvedRef.current.has(f.id);
 
         async function poll(): Promise<void> {
             const pending = completed.filter(isPending);
@@ -103,7 +109,7 @@ function UploadCompleteList(props: UploadListCompleteProps): React.ReactElement 
 
         poll();
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [completed]);
+    }, [completed, volumetricAssetTypeId]);
 
     useEffect(() => {
         if (!loading && !error) {
