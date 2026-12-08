@@ -239,6 +239,45 @@ export class AuditFactory {
     }
 
     /**
+     * Emit one batch marker for a bulk create of a log-only entity type.
+     * DBObject.createMany routes here instead of emitting one log-only row per
+     * item: Prisma.createMany backfills no generated primary keys, so a per-row
+     * audit emits N indistinguishable lines all carrying idObject: 0.
+     *
+     * When an owning SystemObject is known, the marker is a durable Audit row
+     * keyed to it (DBObjectType eSystemObject) and retained at STANDARD tier;
+     * the individual entities (e.g. Metadata) remain log-only. Without an owner
+     * to key to, the marker falls back to a single log-only line. Either path
+     * inherits the CorrelationId from LocalStore and records the entity type,
+     * row count, and owning parent context in the payload.
+     */
+    static async auditBulkCreate(eObjectType: eDBObjectType, count: number, idSystemObject: number | null, context?: Record<string, unknown>): Promise<boolean> {
+        const actor: Actor = AuditFactory.resolveStoreActor(
+            ASL.getStore()?.getActor(),
+            'auditBulkCreate fallback actor used', { eObjectType, count });
+        const payload = { kind: 'metadataBatch', eObjectType, count, ...(context ?? {}) };
+        if (idSystemObject && idSystemObject > 0)
+            return AuditFactory.emit({
+                action: eAuditType.eDBCreate,
+                actor,
+                target: { idObject: idSystemObject, eObjectType: eNonSystemObjectType.eSystemObject },
+                idSystemObject,
+                payload,
+            });
+        return AuditFactory.emit({
+            action: eAuditType.eDBCreate,
+            actor,
+            target: { idObject: 0, eObjectType },
+            payload,
+        });
+    }
+
+    /** True when an entity type bypasses the Audit table and lands in the logs only. */
+    static isLogOnly(type: eDBObjectType | null): boolean {
+        return AuditFactory.isLogOnlyTarget(type);
+    }
+
+    /**
      * Like emit() but always writes the row eagerly (never buffered) and
      * returns the created idAudit. Use this when a follow-up row needs to
      * reference the first row's primary key — e.g. retirement-cascade children

@@ -116,6 +116,13 @@ export class JobCookSIPackratInspectOutput implements H.IOResults {
         const modelMaterialUVMapIDMap: Map<number, number> = new Map<number, number>(); // map of fake id -> real id
         const assetIDMap: Map<number, number> = new Map<number, number>(); // map of fake id -> real id
 
+        // A packaged derivative (e.g. a Cook-generated download) is ingested as a single archive
+        // with no discrete per-texture assets, so callers supply no assetMap. Without it the
+        // ModelMaterialUVMaps and texture-referencing ModelMaterialChannels below have nothing to
+        // bind to and are intentionally skipped — an expected outcome, not a failure. An assetMap
+        // (the ingest path) means missing entries are genuine problems and still log as errors.
+        const assetsMappable: boolean = !!assetMap;
+
         // if we're updating, grab the *current* model constellation, so that we can delete support records after persisting new records
         const origModelConstellation: DBAPI.ModelConstellation | null = (idModel > 0) ? await DBAPI.ModelConstellation.fetch(idModel) : null;
 
@@ -215,11 +222,15 @@ export class JobCookSIPackratInspectOutput implements H.IOResults {
 
         // Persist ModelMaterialUVMaps
         if (this.modelConstellation.ModelMaterialUVMaps) {
+            if (!assetsMappable && this.modelConstellation.ModelMaterialUVMaps.length > 0)
+                RK.logDebug(RK.LogSection.eJOB,'persist','skipping UV map and texture channel bindings; packaged model has no discrete texture assets',
+                    { idModel, uvMaps: this.modelConstellation.ModelMaterialUVMaps.length },'Job.PackratInspect.Output');
             for (const modelMaterialUVMap of this.modelConstellation.ModelMaterialUVMaps) {
                 const mappedAssetId: number | undefined = assetIDMap.get(modelMaterialUVMap.idAsset);
                 if (!mappedAssetId) {
-                    RK.logError(RK.LogSection.eJOB,'persist failed','missing asset from map',{ idModel, idAsset: modelMaterialUVMap.idAsset },'Job.PackratInspect.Output');
-                    // return { success: false, error };
+                    if (assetsMappable)
+                        RK.logError(RK.LogSection.eJOB,'persist failed','missing asset from map',{ idModel, idAsset: modelMaterialUVMap.idAsset },'Job.PackratInspect.Output');
+                    // no assetMap → packaged derivative; the skip is expected and noted once above
                     continue;
                 }
 
@@ -247,8 +258,9 @@ export class JobCookSIPackratInspectOutput implements H.IOResults {
                 if (modelMaterialChannel.idModelMaterialUVMap) {
                     mappedModelMaterialUVMapId = modelMaterialUVMapIDMap.get(modelMaterialChannel.idModelMaterialUVMap);
                     if (!mappedModelMaterialUVMapId) {
-                        RK.logError(RK.LogSection.eJOB,'persist failed','missing asset from model material UV ID map',{ idModel, idModelMaterialUVMap: modelMaterialChannel.idModelMaterialUVMap },'Job.PackratInspect.Output');
-                        // return { success: false, error };
+                        if (assetsMappable)
+                            RK.logError(RK.LogSection.eJOB,'persist failed','missing asset from model material UV ID map',{ idModel, idModelMaterialUVMap: modelMaterialChannel.idModelMaterialUVMap },'Job.PackratInspect.Output');
+                        // no assetMap → the referenced UV map was intentionally skipped above; expected for packaged derivatives
                         continue;
                     }
                 }
