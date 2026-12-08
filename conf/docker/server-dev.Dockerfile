@@ -1,8 +1,8 @@
-FROM node:18.9.0-alpine AS server
+FROM node:24-alpine AS server
 
 # Add a work directory, copy package.json for caching, copy app files
 WORKDIR /app
-ADD package.json .
+ADD package.json yarn.lock ./
 COPY . .
 
 # Drop client (duplication) and e2e (Playwright's postinstall pulls Chromium,
@@ -40,7 +40,7 @@ RUN rm -rf /var/cache/apk/*
 
 # Install dependencies and build development
 RUN mkdir -p /app/node_modules/@dpo-packrat/ && ln -s /app/common /app/node_modules/@dpo-packrat/common
-RUN yarn --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 600000 || (yarn cache clean && yarn install --frozen-lockfile --network-timeout 600000)
 RUN yarn build:dev
 
 # Expose port, and provide start command on execution

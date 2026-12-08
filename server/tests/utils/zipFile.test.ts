@@ -6,9 +6,8 @@ import { getPackratTestFileSizeMap } from './packratTestZip';
 
 const mockPath: string = join(__dirname, '../mock/utils/zip/');
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 let zip: ZipFile;

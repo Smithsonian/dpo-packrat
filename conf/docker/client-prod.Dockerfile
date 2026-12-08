@@ -1,4 +1,4 @@
-FROM node:18.9.0-alpine AS base
+FROM node:24-alpine AS base
 # Add a work directory, copy package.json for caching, copy app files
 WORKDIR /app
 ADD package.json yarn.lock ./
@@ -14,11 +14,11 @@ RUN apk add bash
 
 # Install dependencies (production mode) and build
 RUN mkdir -p /app/node_modules/@dpo-packrat/ && ln -s /app/common /app/node_modules/@dpo-packrat/common
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 600000 || (yarn cache clean && yarn install --frozen-lockfile --network-timeout 600000)
 RUN yarn build:prod
 
 # Client's production image; add a work directory and copy from base
-FROM node:18.9.0-alpine AS client
+FROM node:24-alpine AS client
 WORKDIR /app
 COPY --from=base /app/client/build .
 

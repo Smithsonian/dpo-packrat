@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, camelcase */
+/* eslint-disable camelcase */
 import { EdanCollection } from '../../collections/impl';
 import * as COL from '../../collections/interface';
 import { parityCheck, maskVolatile } from './parityHarness';

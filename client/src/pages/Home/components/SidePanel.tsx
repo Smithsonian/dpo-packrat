@@ -70,7 +70,7 @@ function SidePanel(props: SidePanelProps): React.ReactElement {
     const { isExpanded, onToggle } = props;
     const params = useParams();
     const type = params['*'] as string;
-    const { REACT_APP_PACKRAT_SERVER_ENDPOINT } = process.env;
+    const { REACT_APP_PACKRAT_SERVER_ENDPOINT } = import.meta.env;
 
     const [selectedOption, setSelectedOption] = useState(type || HOME_ROUTES.INGESTION);
 

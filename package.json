@@ -1,6 +1,6 @@
 {
   "name": "dpo-packrat",
-  "version": "0.9.45",
+  "version": "0.9.47",
   "private": true,
   "license": "Apache-2.0",
   "description": "Data Repository and Workflow Management for 3D data captures, models, and scenes",
@@ -53,7 +53,7 @@
     "generate:server:prisma": "yarn workspace @dpo-packrat/server generate:prisma",
     "postinstall": "lerna run postinstall && yarn install:e2e",
     "install:e2e": "if [ -d e2e ]; then cd e2e && yarn install --frozen-lockfile && cd ..; else echo 'install:e2e: e2e/ absent, skipping'; fi",
-    "lint": "yarn eslint --ext .js,.jsx,.ts,.tsx .",
+    "lint": "yarn eslint .",
     "lint:fix": "yarn prettier --write . && yarn lint --fix",
     "test": "yarn workspaces run test",
     "test:e2e": "cd e2e && yarn test",
@@ -67,24 +67,24 @@
     "react-error-overlay": "6.0.9"
   },
   "dependencies": {
-    "@typescript-eslint/eslint-plugin": "4.10.0",
-    "@typescript-eslint/parser": "4.10.0",
-    "@typescript-eslint/typescript-estree": "4.10.0",
-    "eslint": "6.6.0",
-    "eslint-plugin-import": "2.22.0",
-    "eslint-plugin-prettier": "3.1.4",
-    "eslint-plugin-react": "7.20.6",
-    "eslint-plugin-react-hooks": "4.1.2"
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-prettier": "5.5.7",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "17.14.0",
+    "typescript-eslint": "8.74.0"
   },
   "devDependencies": {
-    "@types/node": "18.7.18",
+    "@types/node": "24.19.2",
     "concurrently": "7.4.0",
     "copyfiles": "2.4.1",
     "husky": "^8.0.0",
     "lerna": "5.5.2",
     "nodemon": "2.0.20",
-    "prettier": "2.7.1",
-    "typescript": "^4.7.4"
+    "prettier": "3.10.1",
+    "typescript": "5.9.3"
   },
   "workspaces": {
     "nohoist": [
@@ -97,7 +97,7 @@
     ]
   },
   "volta": {
-    "node": "18.9.0",
+    "node": "24.22.3",
     "yarn": "1.22.10"
   },
   "main": "index.js"

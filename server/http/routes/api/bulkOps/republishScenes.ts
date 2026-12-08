@@ -6,6 +6,7 @@ import { AuditFactory } from '../../../../audit/interface/AuditFactory';
 import { withAuditTransaction } from '../../../../audit/withAuditTransaction';
 import { RecordKeeper as RK } from '../../../../records/recordKeeper';
 import { BulkOperationDef, BulkOpRow, BulkOpGatherArgs, BulkOpReporter, BulkOpApplyResult } from './BulkOpTypes';
+import { isPublishedState, resolvePublishedState } from '../../../../utils/publishedState';
 
 const SRC = 'HTTP.Route.BulkOp.RepublishScenes';
 
@@ -18,38 +19,9 @@ const PUBLISH_TARGET_STATES: COMMON.ePublishedState[] = [
     COMMON.ePublishedState.eNotPublished,
 ];
 
-// A published value is any state other than Not Published; only these can be reached without passing the
-// Approved-for-Publication / Posed-and-QC'd gate (unpublishing is always allowed).
-function isPublishedState(s: COMMON.ePublishedState): boolean {
-    return s === COMMON.ePublishedState.ePublished ||
-        s === COMMON.ePublishedState.eAPIOnly ||
-        s === COMMON.ePublishedState.eInternal;
-}
-
-// Read after.eState from a publish/unpublish audit payload (the shape publish.ts / RetireExecutorDeps.ts
-// emit) — the authoritative CURRENT Packrat state, matching what the details page derives.
-function parsePublicationState(data: string | null): COMMON.ePublishedState | null {
-    if (!data) return null;
-    try {
-        const parsed = JSON.parse(data);
-        const eState: unknown = parsed?.after?.eState;
-        if (typeof eState !== 'number' || COMMON.ePublishedState[eState] === undefined)
-            return null;
-        return eState as COMMON.ePublishedState;
-    } catch {
-        return null;
-    }
-}
-
-// Current Packrat published state: the latest publish/unpublish audit event, falling back to the latest
-// version's field for un-audited (legacy) objects — the same rule the details page uses.
+// Current Packrat published state, using the same audit-first rule as the details page.
 async function currentPackratState(idSystemObject: number): Promise<COMMON.ePublishedState> {
-    const ev = await DBAPI.Audit.fetchLatestPublicationEvent(idSystemObject);
-    const st = ev ? parsePublicationState(ev.Data) : null;
-    if (st !== null)
-        return st;
-    const sov = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(idSystemObject);
-    return sov ? sov.publishedStateEnum() : COMMON.ePublishedState.eNotPublished;
+    return (await resolvePublishedState(idSystemObject)).publishedEnum;
 }
 
 // The full candidate universe when the client does not scope the sweep to a project's scenes.

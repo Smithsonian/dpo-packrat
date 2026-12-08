@@ -8,7 +8,7 @@
 import { Box } from '@material-ui/core';
 import { makeStyles, createStyles } from '@material-ui/core/styles';
 import React, { useEffect, useState } from 'react';
-import KeepAlive from 'react-activation';
+import { KeepAlive } from 'react-activation';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import { toastError } from '../../../../utils/toastError';

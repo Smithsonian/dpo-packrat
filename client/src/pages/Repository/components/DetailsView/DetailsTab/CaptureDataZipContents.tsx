@@ -10,7 +10,7 @@
  * Intended embed: directly under the Assets table on the CaptureData details
  * page so the user can browse a CT / MRI archive without leaving the page.
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
 import API from '../../../../../api';
 import { ZipContentsView } from './ZipContentsView';

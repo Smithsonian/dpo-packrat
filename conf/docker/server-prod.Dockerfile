@@ -1,4 +1,4 @@
-FROM node:18.9.0-alpine AS base
+FROM node:24-alpine AS base
 # Add a work directory, copy package.json for caching, copy app files
 WORKDIR /app
 ADD package.json yarn.lock ./
@@ -13,11 +13,11 @@ RUN apk update
 RUN apk add git
 
 # Install dependencies and build production
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 600000 || (yarn cache clean && yarn install --frozen-lockfile --network-timeout 600000)
 RUN yarn build:prod
 
 # Server's production image; add a work directory and copy from base
-FROM node:18.9.0-alpine AS server
+FROM node:24-alpine AS server
 WORKDIR /app
 
 # Install perl, needed by exiftool

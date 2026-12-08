@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Identifier as IdentifierBase } from '@prisma/client';
 import { Subject } from './Subject';
 import * as DBC from '../connection';

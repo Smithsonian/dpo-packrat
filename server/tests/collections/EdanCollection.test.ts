@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, camelcase */
+/* eslint-disable camelcase */
 import * as fs from 'fs-extra';
 import * as COL from '../../collections/interface/';
 import * as H from '../../utils/helpers';
@@ -6,9 +6,8 @@ import { RecordKeeper as RK } from '../../records/recordKeeper';
 import * as L from 'lodash';
 // import { join } from 'path';
 
-afterAll(async done => {
+afterAll(async () => {
     // await H.Helpers.sleep(3000);
-    done();
 });
 
 type EdanResult = {
@@ -292,13 +291,13 @@ function executeTestCreateMDM(ICol: COL.ICollection): void {
                     'codes': ''
                 }
             }], mediaCount: '1' }; break;
-            case 2: edanmdmClone.indexedStructured!.date = ['2010s']; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 3: edanmdmClone.indexedStructured!.object_type = ['Reliquaries']; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 4: edanmdmClone.freetext!.notes = [{ label: 'Summary', content: 'Foobar' }]; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 5: edanmdmClone.freetext!.name = [{ label: 'Collector', content: 'Zeebap' }]; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 6: edanmdmClone.freetext!.place = [{ label: 'Site Name', content: 'CooVee' }]; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 7: edanmdmClone.freetext!.dataSource = [{ label: 'Data Source', content: 'Vipers' }]; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-            case 8: edanmdmClone.freetext!.objectRights = [{ label: 'Credit Line', content: 'Foxtrot' }]; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            case 2: edanmdmClone.indexedStructured!.date = ['2010s']; break;  
+            case 3: edanmdmClone.indexedStructured!.object_type = ['Reliquaries']; break;  
+            case 4: edanmdmClone.freetext!.notes = [{ label: 'Summary', content: 'Foobar' }]; break;  
+            case 5: edanmdmClone.freetext!.name = [{ label: 'Collector', content: 'Zeebap' }]; break;  
+            case 6: edanmdmClone.freetext!.place = [{ label: 'Site Name', content: 'CooVee' }]; break;  
+            case 7: edanmdmClone.freetext!.dataSource = [{ label: 'Data Source', content: 'Vipers' }]; break;  
+            case 8: edanmdmClone.freetext!.objectRights = [{ label: 'Credit Line', content: 'Foxtrot' }]; break;  
         }
         executeTestCreateMDMWorker(ICol, edanmdmClone, status, publicSearch);   // status: 0 and publicSearch: true are linked somehow
         status = 1 - status;                                                    // status: 1 and publicSearch: false are linked (not published to edan, not published API)

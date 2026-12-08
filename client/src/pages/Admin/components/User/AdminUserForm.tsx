@@ -8,11 +8,9 @@
  * Component also responsible for user-related updating and creating GraphQL mutations
  */
 
-import Checkbox from '@material-ui/core/Checkbox';
-import FormHelperText from '@material-ui/core/FormHelperText';
 import React, { useState, useEffect } from 'react';
-import { Box, TextField, Button, Select, MenuItem, InputLabel, FormControl, IconButton, Typography } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { Box, TextField, Button, Select, MenuItem, InputLabel, FormControl, IconButton, Typography, Checkbox, FormHelperText } from '@material-ui/core';
+import { Delete as DeleteIcon } from '@material-ui/icons';
 import { extractISOMonthDateYear, formatISOToHoursMinutes } from '../../../../constants/index';
 import { useParams, useLocation, useNavigate } from 'react-router';
 import { useGetUserQuery, CreateUserDocument, UpdateUserDocument, GetAllUsersDocument, User_Status } from '../../../../types/graphql';

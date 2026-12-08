@@ -200,7 +200,7 @@ export class AsyncLocalStore extends AsyncLocalStorage<LocalStore> {
             LS = new LocalStore(true, idUser);
             if(logUse===true)
                 RK.logDebug(RK.LogSection.eSYS,'creating new LocalStore','no context found',{ idRequest: LS.idRequest, idUser: LS.idUser },'AsyncLocalStore');
-            this.run(LS, () => { resolve(LS!); }); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            this.run(LS, () => { resolve(LS!); });  
         });
     }
 

@@ -1,5 +1,5 @@
-/* eslint-disable react/jsx-max-props-per-line */
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
+ 
 
 /**
  * NonModelAssets

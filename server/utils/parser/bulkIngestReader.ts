@@ -1,6 +1,5 @@
-/* eslint-disable camelcase */
+ 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/brace-style */
 import * as path from 'path';
 import * as DBAPI from '../../db';
 import * as CACHE from '../../cache';

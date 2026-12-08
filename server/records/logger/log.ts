@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/ban-types */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * TODO
@@ -73,7 +72,7 @@ interface ProfileRequest {
 
 // declaring this empty for branding/clarity since it is used
 // for instances that are not related to the RateManager
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
+ 
 interface LoggerResult extends RateManagerResult {}
 
 //#endregion

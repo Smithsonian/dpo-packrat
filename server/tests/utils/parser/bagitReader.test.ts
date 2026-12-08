@@ -8,9 +8,8 @@ import { getPackratTestFileSizeMap } from '../packratTestZip';
 const mockPathZip: string = join(__dirname, '../../mock/utils/zip/');
 const mockPathDir: string = join(__dirname, '../../mock/utils/bagit/');
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 let bagitZipStream: BagitReader;

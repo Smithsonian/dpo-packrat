@@ -10,6 +10,7 @@ import { AuditFactory } from '../../audit/interface/AuditFactory';
 import { eEventKey } from '../../event/interface/EventEnums';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 import { Config } from '../../config';
+import { isPublishedState, resolvePublishedState } from '../../utils/publishedState';
 
 export async function preview(req: Request, res: Response): Promise<void> {
     const edanUUID: string = req.params.edanUUID;
@@ -136,23 +137,24 @@ export async function preview(req: Request, res: Response): Promise<void> {
     }
 
     // 10. Fetch published state — use labels matching the scene details status table
-    const SOV: DBAPI.SystemObjectVersion | null =
-        await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(idSystemObject);
-    const publishedState: number = SOV?.PublishedState ?? 0;
+    const { publishedEnum, isDraft, publishedWhen } = await resolvePublishedState(idSystemObject);
     const publishedLabelMap: Record<number, string> = {
         [COMMON.ePublishedState.eNotPublished]: 'Unpublished',
         [COMMON.ePublishedState.eAPIOnly]: 'Unlisted (API Only)',
         [COMMON.ePublishedState.ePublished]: 'Public',
         [COMMON.ePublishedState.eInternal]: 'Internal',
     };
-    let publishedLabel: string = publishedLabelMap[publishedState] ?? 'Unpublished';
+    let publishedLabel: string = publishedLabelMap[publishedEnum] ?? 'Unpublished';
 
-    // Append published date for any non-Unpublished state
-    if (SOV && publishedState !== COMMON.ePublishedState.eNotPublished) {
-        const d: Date = new Date(SOV.DateCreated);
-        const iso: string = d.toISOString().slice(0, 10); // YYYY-MM-DD
-        publishedLabel += ` — Published on ${iso}`;
-    }
+    // Unpublished + draft: no publish record, but an earlier version was published and may still be live.
+    if (isDraft && !isPublishedState(publishedEnum))
+        publishedLabel = 'Outdated (draft)';
+    else if (isDraft)
+        publishedLabel += ' (draft)';
+
+    // Append the publication date when known
+    if (publishedWhen)
+        publishedLabel += ` — Published on ${publishedWhen.toISOString().slice(0, 10)}`;
 
     // 11. Get Voyager params (SVX document + path)
     const voyagerParams = await getVoyagerParamsForPreview(idSystemObject);

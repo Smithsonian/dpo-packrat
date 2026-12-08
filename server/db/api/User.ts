@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { User as UserBase } from '@prisma/client';
 // import * as DBC from '../connection';
 import { DBConnection, DBObject, CopyArray, CopyObject } from '../connection';

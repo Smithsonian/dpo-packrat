@@ -81,7 +81,7 @@ describe('GraphQL transport + auth gate (real Apollo over HTTP)', () => {
         // production isAuthenticated() always returns true and the HTTP auth gate
         // is effectively off. To exercise the real Apollo context gate (allowlist
         // check + AuthenticationError throw), force the unauthenticated path.
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
+         
         const authModule = require('../../http/auth');
         const spy = jest.spyOn(authModule, 'isAuthenticated').mockReturnValue(false);
         // Apollo's formatError logs the rejected (unauthenticated) operation at

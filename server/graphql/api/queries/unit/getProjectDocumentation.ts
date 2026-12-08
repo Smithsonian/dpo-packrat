@@ -1,4 +1,4 @@
-import { gql } from 'apollo-server-express';
+import { gql } from 'graphql-tag';
 
 const getProjectDocumentation = gql`
     query getProjectDocumentation($input: GetProjectDocumentationInput!) {

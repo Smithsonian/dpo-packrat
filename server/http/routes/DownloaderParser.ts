@@ -151,7 +151,7 @@ export class DownloaderParser {
             this.eObjectType = COMMON.eSystemObjectType.eAssetVersion;
             this.idObject = this.idAssetVersion;
 
-            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(this.idAssetVersion!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(this.idAssetVersion!);  
             if (!assetVersion) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','invalid parameter fetching AssetVersion',{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -170,7 +170,7 @@ export class DownloaderParser {
             this.eObjectType = COMMON.eSystemObjectType.eAsset;
             this.idObject = this.idAsset;
 
-            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetchLatestFromAsset(this.idAsset!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetchLatestFromAsset(this.idAsset!);  
             if (!assetVersion) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch asset version',{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -198,7 +198,7 @@ export class DownloaderParser {
                 this.idObject       = this.idSystemObject;
             }
 
-            const assetVersions: DBAPI.AssetVersion[] | null = await DBAPI.AssetVersion.fetchLatestFromSystemObject(this.idSystemObject!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const assetVersions: DBAPI.AssetVersion[] | null = await DBAPI.AssetVersion.fetchLatestFromSystemObject(this.idSystemObject!);  
             if (!assetVersions) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch latest asset versions',{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -253,7 +253,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eSystemObjectVersion;
             this.idObject       = this.idSystemObjectVersion;
 
-            const assetVersions: DBAPI.AssetVersion[] | null = await DBAPI.AssetVersion.fetchFromSystemObjectVersion(this.idSystemObjectVersion!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const assetVersions: DBAPI.AssetVersion[] | null = await DBAPI.AssetVersion.fetchFromSystemObjectVersion(this.idSystemObjectVersion!);  
             if (!assetVersions) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch AssetVersion from SystemObjectVersion',{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -274,7 +274,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eMetadata;
             this.idObject       = this.idMetadata;
 
-            const metadata: DBAPI.Metadata | null = await DBAPI.Metadata.fetch(this.idMetadata!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const metadata: DBAPI.Metadata | null = await DBAPI.Metadata.fetch(this.idMetadata!);  
             if (!metadata) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch metadata',{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -310,7 +310,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eWorkflow;
             this.idObject       = this.idWorkflow;
 
-            const WFReports: DBAPI.WorkflowReport[] | null = await DBAPI.WorkflowReport.fetchFromWorkflow(this.idWorkflow!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const WFReports: DBAPI.WorkflowReport[] | null = await DBAPI.WorkflowReport.fetchFromWorkflow(this.idWorkflow!);  
             if (!WFReports || WFReports.length === 0) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','invalid parameter fetching report from Workflow',{ idWorkflow: this.idWorkflow, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -329,7 +329,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eWorkflowReport;
             this.idObject       = this.idWorkflowReport;
 
-            const WFReport: DBAPI.WorkflowReport | null = await DBAPI.WorkflowReport.fetch(this.idWorkflowReport!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const WFReport: DBAPI.WorkflowReport | null = await DBAPI.WorkflowReport.fetch(this.idWorkflowReport!);  
             if (!WFReport) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','invalid parameter fetching report from id',{ idWorkflowReport: this.idWorkflowReport, idWorkflow: this.idWorkflow, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -348,7 +348,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eWorkflowSet;
             this.idObject       = this.idWorkflowSet;
 
-            const WFReports: DBAPI.WorkflowReport[] | null = await DBAPI.WorkflowReport.fetchFromWorkflowSet(this.idWorkflowSet!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const WFReports: DBAPI.WorkflowReport[] | null = await DBAPI.WorkflowReport.fetchFromWorkflowSet(this.idWorkflowSet!);  
             if (!WFReports || WFReports.length === 0) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','invalid parameter fetching workflow set by id',{ idWorkflowSet: this.idWorkflowSet, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -367,7 +367,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eJobRun;
             this.idObject       = this.idJobRun;
 
-            const jobRun: DBAPI.JobRun | null = await DBAPI.JobRun.fetch(this.idJobRun!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const jobRun: DBAPI.JobRun | null = await DBAPI.JobRun.fetch(this.idJobRun!);  
             if (!jobRun) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','cannot fetch JobRun by id',{ idJobRun: this.idJobRun, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -386,7 +386,7 @@ export class DownloaderParser {
             this.eObjectType    = DBAPI.eNonSystemObjectType.eSystemObjectVersion;
             this.idObject       = this.idSystemObjectVersionComment;
 
-            const systemObjectVersion: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetch(this.idSystemObjectVersionComment!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const systemObjectVersion: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetch(this.idSystemObjectVersionComment!);  
             if (!systemObjectVersion) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch system object version from comment id',{ idSystemObjectVersionComment: this.idSystemObjectVersionComment, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
@@ -405,7 +405,7 @@ export class DownloaderParser {
             this.eObjectType    = COMMON.eSystemObjectType.eAssetVersion;
             this.idObject       = this.idAssetVersionComment;
 
-            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(this.idAssetVersionComment!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(this.idAssetVersionComment!);  
             if (!assetVersion) {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed','unable to fetch asset version from comment id',{ idAssetVersionComment: this.idAssetVersionComment, idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);

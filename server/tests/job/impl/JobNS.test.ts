@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, no-constant-condition */
+ 
 
 import { JOB_TYPE } from '../../../config';
 
@@ -41,9 +41,8 @@ const WorkflowMap: Map<string, WF.IWorkflow> = new Map<string, WF.IWorkflow>(); 
 let modelTestAvailable: boolean | null = null;
 const MTS: TESTMODEL.ModelTestSetup = new TESTMODEL.ModelTestSetup();
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(10000);
-    done();
 });
 */
 // The Cook and workflow suites below require a LIVE Cook server

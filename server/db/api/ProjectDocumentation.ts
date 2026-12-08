@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { ProjectDocumentation as ProjectDocumentationBase, SystemObject as SystemObjectBase, Prisma } from '@prisma/client';
 import { SystemObject, SystemObjectBased } from '..';
 import * as DBC from '../connection';

@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
 
 /**
  * RepositoryTreeHeader
@@ -12,9 +12,11 @@ import React, { useEffect } from 'react';
 import { eMetadata } from '@dpo-packrat/common';
 import { getTreeViewColumns } from '../../../../utils/repository';
 import MetadataView from './MetadataView';
-import ResizeObserver from 'resize-observer-polyfill';
+import ResizeObserverDefault from 'resize-observer-polyfill';
 import { useTreeColumnsStore } from '../../../../store';
 import clsx from 'clsx';
+
+const ResizeObserver = (ResizeObserverDefault as unknown as { default?: typeof ResizeObserverDefault }).default ?? ResizeObserverDefault;
 
 const SO_NAME_COLUMN_HEADER = 'object-name';
 
@@ -81,13 +83,13 @@ const useStyles = makeStyles(({ palette, typography, breakpoints }) => createSty
 
 const metadataColumns = {
     [SO_NAME_COLUMN_HEADER]: {
-        width:  ( widths: { [name: string]: string }) => `${widths[SO_NAME_COLUMN_HEADER]}px` ?? '150px'
+        width:  ( widths: { [name: string]: string }) => `${widths[SO_NAME_COLUMN_HEADER]}px`
     }
 };
 for (const col in eMetadata) {
     metadataColumns[eMetadata[col]] =  {
         width: (
-            widths: { [name: string]: string }) => `${widths[eMetadata[col]]}px` ?? '50px'
+            widths: { [name: string]: string }) => `${widths[eMetadata[col]]}px`
     };
 }
 

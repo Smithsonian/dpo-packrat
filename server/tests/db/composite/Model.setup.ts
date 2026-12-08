@@ -90,11 +90,11 @@ export class ModelTestSetup {
         const testCaseSet: Set<string> | null = testCase ? new Set<string>() : null;
         if (testCase) {
             if (typeof(testCase) === 'string')
-                testCaseSet!.add(testCase); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                testCaseSet!.add(testCase);  
             else if (Array.isArray(testCase)) {
                 for (const testCaseEntry of testCase) {
                     if (typeof(testCaseEntry) === 'string')
-                        testCaseSet!.add(testCaseEntry); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                        testCaseSet!.add(testCaseEntry);  
                 }
             }
         }

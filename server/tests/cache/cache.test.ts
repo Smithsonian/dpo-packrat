@@ -9,9 +9,8 @@ import systemObjectCacheTest from './SystemObjectCache.test';
 import userCacheTest from './UserCacheTest.test';
 import vocabularyCacheTest from './VocabularyCache.test';
 
-afterAll(async done => {
+afterAll(async () => {
     await DBC.DBConnection.disconnect();
-    done();
 });
 
 describe('Cache Test Suite', () => {

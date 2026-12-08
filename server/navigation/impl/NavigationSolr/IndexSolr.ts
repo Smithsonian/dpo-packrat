@@ -366,7 +366,7 @@ export class IndexSolr implements NAV.IIndexer {
         let idMetadataLast: number = 0;
         const createdSystemObjectSet: Set<number> = new Set<number>(); // system object IDs that have been "created"
 
-        while (true) { // eslint-disable-line no-constant-condition
+        while (true) {  
             const metadataList: DBAPI.Metadata[] | null = await DBAPI.Metadata.fetchAllByPage(idMetadataLast, 25000);
             if (!metadataList) {
                 RK.logInfo(RK.LogSection.eNAV,'metadata worker failed','could not fetch metadata',{ idMetadataLast },'Navigation.Solr.Index');

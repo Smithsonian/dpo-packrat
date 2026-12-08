@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React from 'react';
-import MUIDataTable from 'mui-datatables';
+import MUIDataTableDefault from 'mui-datatables';
 import { createMuiTheme, MuiThemeProvider } from '@material-ui/core/styles';
 import { Box, Typography } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import { DataTableOptions } from '../../../../types/component';
+
+const MUIDataTable = (MUIDataTableDefault as unknown as { default?: typeof MUIDataTableDefault }).default ?? MUIDataTableDefault;
 
 const getMuiTheme = () =>
     createMuiTheme({

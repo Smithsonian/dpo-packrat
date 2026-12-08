@@ -14,7 +14,7 @@ describe('Auth implementation: local logout', () => {
         expect(httpServer).toBeTruthy();
     });
 
-    test('should logout user correctly', async done => {
+    test('should logout user correctly', async () => {
         const randomNumber: number = Math.random() * 100000000;
         const userInput = {
             Name: 'Test User',
@@ -50,6 +50,5 @@ describe('Auth implementation: local logout', () => {
             const { body: logoutBody } = await mockApp.get('/auth/logout').expect(200);
             expect(logoutBody.success).toBeTruthy();
         }
-        done();
     });
 });

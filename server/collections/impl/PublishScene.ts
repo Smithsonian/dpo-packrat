@@ -75,7 +75,7 @@ export class PublishScene {
                 continue;
 
             // compute download entry
-            const resource: COL.Edan3DResource | null = await this.extractResource(SAC, this.scene.EdanUUID!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const resource: COL.Edan3DResource | null = await this.extractResource(SAC, this.scene.EdanUUID!);  
             if (resource)
                 resourceMap.set(SAC, resource);
         }
@@ -223,7 +223,7 @@ export class PublishScene {
 
             if (extractor.metadata.size > 0) {
                 const SOI: DBAPI.SystemObjectInfo | undefined = await CACHE.SystemObjectCache.getSystemFromAssetVersion(SAC.assetVersion);
-                const results: H.IOResults = SOI ? await META.MetadataManager.persistExtractor(SOI.idSystemObject, idSystemObject, extractor, idUser) // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                const results: H.IOResults = SOI ? await META.MetadataManager.persistExtractor(SOI.idSystemObject, idSystemObject, extractor, idUser)  
                     : { success: false, error: 'Unable to compute idSystemObject for asset version' };
                 if (!results.success) {
                     const error: string = `PublishScene.extractSceneMetadata unable to persist scene attachment metadata for asset version ${JSON.stringify(SAC.assetVersion, H.Helpers.saferStringify)}: ${results.error}`;
@@ -587,8 +587,8 @@ export class PublishScene {
         // 'sharedName' represents the path to the resource 'shared' and accessible to EDAN
         // in production where we put resources for EDAN to find is different than the staging root
         const noFinalSlash: boolean = !Config.collection.edan.upsertContentRoot.endsWith('/');
-        this.sharedName = Config.collection.edan.upsertContentRoot + (noFinalSlash ? '/' : '') + this.scene.EdanUUID! + '.zip'; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-        const stagedName: string = path.join(Config.collection.edan.stagingRoot, this.scene.EdanUUID!) + '.zip'; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        this.sharedName = Config.collection.edan.upsertContentRoot + (noFinalSlash ? '/' : '') + this.scene.EdanUUID! + '.zip';  
+        const stagedName: string = path.join(Config.collection.edan.stagingRoot, this.scene.EdanUUID!) + '.zip';  
 
         RK.logDebug(RK.LogSection.eCOLL,'stage scene files','staging file referenced in publish as shared name',{ upsertRoot: Config.collection.edan.upsertContentRoot, stagingRoot: Config.collection.edan.stagingRoot, sharedName: this.sharedName, stagedName },'Publish.Scene');
 
@@ -608,7 +608,7 @@ export class PublishScene {
         // third pass: stage downloads
         let stageRes: H.IOResults = { success: true };
         this.edan3DResourceList = [];
-        this.resourcesHotFolder = path.join(Config.collection.edan.resourcesHotFolder, this.scene.EdanUUID!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        this.resourcesHotFolder = path.join(Config.collection.edan.resourcesHotFolder, this.scene.EdanUUID!);  
 
         // Clear hot folder from any previous staging to prevent stale files
         const existsRes: H.IOResults = await H.Helpers.fileOrDirExists(this.resourcesHotFolder);
@@ -667,7 +667,7 @@ export class PublishScene {
             RK.logInfo(RK.LogSection.eCOLL,'stage downloads success',undefined,{ stagedName },'Publish.Scene');
 
             // prepare download entry
-            const resource: COL.Edan3DResource | null = await this.extractResource(SAC, this.scene.EdanUUID!); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+            const resource: COL.Edan3DResource | null = await this.extractResource(SAC, this.scene.EdanUUID!);  
             if (resource)
                 this.edan3DResourceList.push(resource);
             else if (COMMON.isCustomDownloadUsage(SAC.modelSceneXref?.Usage)

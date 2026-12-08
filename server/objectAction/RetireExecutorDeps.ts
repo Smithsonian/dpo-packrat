@@ -7,20 +7,21 @@ import { AuditFactory } from '../audit/interface/AuditFactory';
 import { eAuditType } from '../db/api/ObjectType';
 import { RecordKeeper as RK } from '../records/recordKeeper';
 import { ASL } from '../utils/localStore';
+import { resolveEffectivePublishedState } from './PublishedStateResolver';
 import { executeRetire, RetireExecutorDeps, RetireExecutionResult, RetireItemResult, RetireItemStatus, UnpublishResult } from './RetireExecutor';
 
 function item(node: DBAPI.ResolvedNode, status: RetireItemStatus, error?: string): RetireItemResult {
     return { idSystemObject: node.idSystemObject, eObjectType: node.eObjectType, kind: node.kind, status, error };
 }
 
-/** Scenes among the candidates whose latest version is currently published to EDAN. */
+/** Scenes among the candidates that are currently live in EDAN. Uses the effective publication state
+ *  (audit-first), not the latest version's flag, which is reset whenever the scene is re-versioned. */
 async function findPublishedScenes(candidates: DBAPI.ResolvedNode[]): Promise<number[]> {
     const ids: number[] = [];
     for (const c of candidates) {
         if (c.eObjectType !== COMMON.eSystemObjectType.eScene)
             continue;
-        const SOV: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(c.idSystemObject);
-        if (SOV && SOV.publishedStateEnum() !== COMMON.ePublishedState.eNotPublished)
+        if (await resolveEffectivePublishedState(c.idSystemObject) !== COMMON.ePublishedState.eNotPublished)
             ids.push(c.idSystemObject);
     }
     return ids;
@@ -29,8 +30,7 @@ async function findPublishedScenes(candidates: DBAPI.ResolvedNode[]): Promise<nu
 /** Unpublish one scene from EDAN by re-upserting its package with unpublished flags, then record a
  *  semantic unpublish audit — mirroring the manual publish mutation. External HTTP; not in a tx. */
 async function unpublishScene(idSystemObject: number): Promise<UnpublishResult> {
-    const SOVPrior: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(idSystemObject);
-    const prevState: COMMON.ePublishedState | null = SOVPrior ? SOVPrior.publishedStateEnum() : null;
+    const prevState: COMMON.ePublishedState = await resolveEffectivePublishedState(idSystemObject);
 
     const ICol: COL.ICollection = COL.CollectionFactory.getInstance();
     let res: H.IOResults;
@@ -49,7 +49,7 @@ async function unpublishScene(idSystemObject: number): Promise<UnpublishResult> 
             action: eAuditType.eActionUnpublish,
             idSystemObject,
             payload: {
-                before: { eState: prevState, eStateName: prevState !== null ? COMMON.ePublishedState[prevState] : null },
+                before: { eState: prevState, eStateName: COMMON.ePublishedState[prevState] },
                 after: { eState: COMMON.ePublishedState.eNotPublished, eStateName: COMMON.ePublishedState[COMMON.ePublishedState.eNotPublished] },
                 trigger: 'retire',
             },

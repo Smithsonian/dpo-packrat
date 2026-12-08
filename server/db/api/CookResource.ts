@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { CookResource as CookResourceBase } from '@prisma/client';
 import * as DBC from '../connection';
 import * as H from '../../utils/helpers';

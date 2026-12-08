@@ -5,6 +5,7 @@ import { SystemObjectTypeToName } from '../db/api/ObjectType';
 import { RecordKeeper as RK } from '../records/recordKeeper';
 import type { ResolvedNode, ResolvedNodeKind, ScopeBlocker } from '../db';
 import type { RetireItemResult, RetireItemStatus } from './RetireExecutor';
+import { resolveEffectivePublishedState } from './PublishedStateResolver';
 
 /**
  * Presentation view of one object in an action response. `describe` populates the full set; action
@@ -50,10 +51,9 @@ async function ancestry(idSystemObject: number): Promise<{ unit: string | null; 
     };
 }
 
-/** Published state + EdanUUID for a scene node. */
+/** Effective published state + EdanUUID for a scene node; matches what retire will unpublish. */
 async function sceneState(idSystemObject: number): Promise<{ publishedState: string; edanUUID: string | null }> {
-    const SOV: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(idSystemObject);
-    const publishedState: string = COMMON.PublishedStateEnumToString(SOV ? SOV.publishedStateEnum() : COMMON.ePublishedState.eNotPublished);
+    const publishedState: string = COMMON.PublishedStateEnumToString(await resolveEffectivePublishedState(idSystemObject));
 
     let edanUUID: string | null = null;
     const SO: DBAPI.SystemObject | null = await DBAPI.SystemObject.fetch(idSystemObject);

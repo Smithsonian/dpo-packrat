@@ -6,7 +6,7 @@ import {
     MenuItem,
 } from '@material-ui/core';
 import { ButtonProps } from '@material-ui/core/Button';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
+import { ArrowDropDown as ArrowDropDownIcon } from '@material-ui/icons';
 
 // ----------------------------------------------------------------
 // Generic SplitActionButton
@@ -64,6 +64,7 @@ export function SplitActionButton (props: SplitActionButtonProps): React.ReactEl
     };
 
     return (
+        <>
         <ButtonGroup
             variant={variant}
             color={color}
@@ -90,19 +91,20 @@ export function SplitActionButton (props: SplitActionButtonProps): React.ReactEl
             >
                 <ArrowDropDownIcon />
             </Button>
-
-            <Menu id='split-action-menu'
-                anchorEl={menuEl}
-                keepMounted open={!!menuEl}
-                onClose={closeMenu}
-            >
-                {menuOptions.map((opt, idx) => (
-                    <MenuItem key={`${opt.label}-${idx}`} disabled={!!opt.disabled} onClick={() => handleOptionClick(opt)}>
-                        {opt.label}
-                    </MenuItem>
-                ))}
-            </Menu>
         </ButtonGroup>
+
+        <Menu id='split-action-menu'
+            anchorEl={menuEl}
+            keepMounted open={!!menuEl}
+            onClose={closeMenu}
+        >
+            {menuOptions.map((opt, idx) => (
+                <MenuItem key={`${opt.label}-${idx}`} disabled={!!opt.disabled} onClick={() => handleOptionClick(opt)}>
+                    {opt.label}
+                </MenuItem>
+            ))}
+        </Menu>
+        </>
     );
 }
 

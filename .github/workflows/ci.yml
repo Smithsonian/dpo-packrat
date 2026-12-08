@@ -25,11 +25,14 @@ jobs:
       - name: Setup node version
         uses: actions/setup-node@v3
         with:
-          node-version: 18.9.0
+          node-version: 24.22.3
           cache: 'yarn'
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --network-timeout 600000
+        # The webdav-server git dependency runs its own nested `yarn install` while the
+        # outer install is still fetching; both write the shared yarn cache and can
+        # collide (ENOENT on .yarn-metadata.json). A second pass finds the cache populated.
+        run: yarn install --frozen-lockfile --network-timeout 600000 || yarn install --frozen-lockfile --network-timeout 600000
 
       - name: Install E2E dependencies
         run: cd e2e && yarn install --frozen-lockfile --network-timeout 600000 && cd ..
@@ -47,7 +50,7 @@ jobs:
     services:
       # MariaDB service for test database
       mariadb:
-        image: mariadb:10.5
+        image: mariadb:10.11
         env:
           MYSQL_ROOT_PASSWORD: test
           MYSQL_DATABASE: Packrat_test
@@ -77,7 +80,7 @@ jobs:
       - name: Setup node version
         uses: actions/setup-node@v3
         with:
-          node-version: 18.9.0
+          node-version: 24.22.3
           cache: 'yarn'
 
       # Disabled: ubuntu-latest already ships a modern git, and apt-add-repository
@@ -88,7 +91,10 @@ jobs:
 
       # Install dependencies in CI mode
       - name: Install dependencies
-        run: yarn install --frozen-lockfile --network-timeout 600000
+        # The webdav-server git dependency runs its own nested `yarn install` while the
+        # outer install is still fetching; both write the shared yarn cache and can
+        # collide (ENOENT on .yarn-metadata.json). A second pass finds the cache populated.
+        run: yarn install --frozen-lockfile --network-timeout 600000 || yarn install --frozen-lockfile --network-timeout 600000
 
       # Install E2E dependencies in CI mode
       - name: Install E2E dependencies

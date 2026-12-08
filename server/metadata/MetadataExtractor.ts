@@ -113,7 +113,7 @@ export class MetadataExtractor {
         return results;
     }
 
-    private async importModule(moduleName: string, exceptionsAreErrors: boolean): Promise<ExifModule | null> { // eslint-disable-line @typescript-eslint/no-explicit-any
+    private async importModule(moduleName: string, exceptionsAreErrors: boolean): Promise<ExifModule | null> {  
         try {
             RK.logDebug(RK.LogSection.eMETA,'import module',undefined,{ moduleName },'Metadata.Extractor');
             return await import(moduleName);

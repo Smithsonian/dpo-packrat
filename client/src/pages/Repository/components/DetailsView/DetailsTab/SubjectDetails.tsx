@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps, react/jsx-max-props-per-line, @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/exhaustive-deps */
 
 /**
  * SubjectDetails
@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableRow, Typography, Tooltip, MenuItem, TextField } from '@material-ui/core';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, IconButton } from '@material-ui/core';
-import AddIcon from '@material-ui/icons/Add';
+import { Add as AddIcon } from '@material-ui/icons';
 import { AdminContactForm } from '../../../../Admin/components/Contact/AdminContactForm'; // adjust path if needed
 
 import { Loader } from '../../../../../components';

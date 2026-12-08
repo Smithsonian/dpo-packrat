@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { JobCookSIGenerateDownloads } from '../../job/impl/Cook/JobCookSIGenerateDownloads';
 import * as DBAPI from '../../db';
 import * as COMMON from '@dpo-packrat/common';

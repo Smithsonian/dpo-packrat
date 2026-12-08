@@ -1,11 +1,10 @@
-/* eslint-disable react/display-name */
-/* eslint-disable import/no-unresolved */
-/* eslint-disable @typescript-eslint/ban-types */
-/* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-max-props-per-line */
+ 
+ 
+ 
+ 
 
-/* eslint-disable no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unused-vars */
+ 
+ 
 // import API, { RequestResponse } from '../../../api';
 
 import React, { useState } from 'react';
@@ -26,8 +25,7 @@ import ToolsBulkOperations from './Tools/ToolsBulkOperations';
 import { makeStyles } from '@material-ui/core/styles';
 
 // icons
-import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from '@material-ui/icons';
 
 const useStyles = makeStyles(({ palette }) => ({
     AdminPageViewContainer: {

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import GraphQLApi from '../../graphql';
 import * as COMMON from '@dpo-packrat/common';
 import { ASL, LocalStore } from '../../utils/localStore';

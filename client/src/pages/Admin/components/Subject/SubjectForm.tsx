@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line, @typescript-eslint/no-explicit-any, react-hooks/exhaustive-deps*/
+/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/exhaustive-deps*/
 
 import { Box, Button, Select, MenuItem, Typography, Table, TableBody, TableCell, TableContainer, TableRow } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
@@ -95,7 +95,7 @@ function SubjectForm(): React.ReactElement {
     const location = useLocation();
     const [subjectName, setSubjectName] = useState('');
     const [subjectUnit, setSubjectUnit] = useState(0);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const [unitList, setUnitList] = useState<any>([]);
     const [subjectIdentifiers, setSubjectIdentifiers] = useState<StateIdentifier[]>([]);
     const [coordinateValues, setCoordinateValues] = useState<CoordinateValues>({

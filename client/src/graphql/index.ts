@@ -30,7 +30,7 @@ function registerTrace(result: any, traceId: string): void {
 }
 
 class PRApolloClient extends ApolloClient<NormalizedCacheObject> {
-    constructor(options: ApolloClientOptions<NormalizedCacheObject>) { // eslint-disable-line @typescript-eslint/no-useless-constructor
+    constructor(options: ApolloClientOptions<NormalizedCacheObject>) {  
         super(options);
     }
 
@@ -85,7 +85,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
             console.log(`[GraphQL error]: Message: ${message}, Location: ${JSON.stringify(locations)}, Path: ${path}`);
             if (message.includes(authenticationFailureMessage)) {
                 if (!sentToLogin) {
-                    global.alert(loginMessage);
+                    window.alert(loginMessage);
                     window.location.href = ROUTES.LOGIN;
                     sentToLogin = true;
                 }
@@ -115,7 +115,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
             }
 
             if (redirectToLogin) {
-                global.alert(loginMessage);
+                window.alert(loginMessage);
                 window.location.href = ROUTES.LOGIN;
                 sentToLogin = true;
             }

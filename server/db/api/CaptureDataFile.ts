@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { CaptureDataFile as CaptureDataFileBase } from '@prisma/client';
 import { AssetVersion } from './AssetVersion';
 import * as DBC from '../connection';

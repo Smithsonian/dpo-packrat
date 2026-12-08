@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { Audit as AuditBase, User as UserBase, Prisma } from '@prisma/client';
 import * as DBC from '../connection';
 import * as H from '../../utils/helpers';

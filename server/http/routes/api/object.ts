@@ -14,7 +14,7 @@ import { Authorization, AUTH_ERROR } from '../../../auth/Authorization';
 import { AuditFactory } from '../../../audit/interface/AuditFactory';
 // Shared, audit-based publication-state derivation — the single source of truth the details header
 // uses. Reused here so the scene status table can't diverge from it (was the legacy version-chain).
-import { derivePublishedState, parsePublishedStateFromAudit, isPublishedState, PublishedStateVersion } from '../../../graphql/schema/systemobject/resolvers/queries/getSystemObjectDetails';
+import { isPublishedState, lastPublishedVersion, PublishedStateVersion, resolvePublishedState } from '../../../utils/publishedState';
 
 //#region Types and Definitions
 
@@ -160,38 +160,11 @@ export async function getObjectStatus(req: Request, res: Response): Promise<void
 
     //#region publish
     const getPublishedStatus = async (): Promise<FieldStatus> => {
-        // Authoritative current publication state: the newest publish/unpublish audit event (matching
-        // getSystemObjectDetails). The SystemObjectVersion chain answers "was it ever published?" not
-        // "is it published now?" (an unpublish no-ops on an already-unpublished latest version), so it
-        // is only the legacy fallback when no audit event exists.
-        const publicationEvent: DBAPI.Audit | null = await DBAPI.Audit.fetchLatestPublicationEvent(idSystemObject);
-        const eventState: COMMON.ePublishedState | null = publicationEvent ? parsePublishedStateFromAudit(publicationEvent.Data) : null;
-        const useAudit: boolean = eventState !== null;
-
-        const latestSOV: DBAPI.SystemObjectVersion | null = await DBAPI.SystemObjectVersion.fetchLatestFromSystemObject(idSystemObject);
-        if (!latestSOV) {
+        const { publishedEnum, isDraft, publishedWhen, latest, allVersions } = await resolvePublishedState(idSystemObject);
+        if (!latest) {
             RK.logError(RK.LogSection.eHTTP,'get published status failed','cannot get SystemObjectVersion for scene',{ ...scene },'HTTP.Route.ObjectStatus');
             return formatResultField('Published','Error','critical',`cannot get version for scene: ${idSystemObject}`);
         }
-        const latest: PublishedStateVersion = { idSystemObjectVersion: latestSOV.idSystemObjectVersion, published: latestSOV.publishedStateEnum(), dateCreated: latestSOV.DateCreated };
-
-        // Only the legacy fallback consults the full version chain.
-        let allVersions: PublishedStateVersion[] = [];
-        if (!useAudit) {
-            const versions: DBAPI.SystemObjectVersion[] | null = await DBAPI.SystemObjectVersion.fetchFromSystemObject(idSystemObject);
-            allVersions = (versions ?? []).map(v => ({ idSystemObjectVersion: v.idSystemObjectVersion, published: v.publishedStateEnum(), dateCreated: v.DateCreated }));
-        }
-
-        // A license change after the last publish is draft drift (mirrors the header's config-drift).
-        let lastConfigChangeWhen: Date | null = null;
-        if (useAudit) {
-            const licenseEvent: DBAPI.Audit | null = await DBAPI.Audit.fetchLatestEventOfTypes(idSystemObject,
-                [DBAPI.eAuditType.eActionAssignLicense, DBAPI.eAuditType.eActionClearLicense, DBAPI.eAuditType.eActionLicenseUpdate]);
-            lastConfigChangeWhen = licenseEvent ? licenseEvent.AuditDate : null;
-        }
-
-        const { publishedEnum, isDraft } = derivePublishedState(eventState,
-            useAudit && publicationEvent ? publicationEvent.AuditDate : null, latest, allVersions, lastConfigChangeWhen);
 
         const mapStateToStatus = (s: COMMON.ePublishedState): { status: string, notes: string } => {
             switch (s) {
@@ -207,8 +180,21 @@ export async function getObjectStatus(req: Request, res: Response): Promise<void
         };
 
         // 'Unpublished' (not 'Not Published') keeps the downstream includes('Unpublished') checks working.
-        if (!isPublishedState(publishedEnum))
+        if (!isPublishedState(publishedEnum)) {
+            // Unpublished + draft only arises for objects with no publish/unpublish audit event: the latest
+            // version is unpublished but an earlier version was published. A content edit resets the
+            // version's state without touching EDAN, so the scene may still be live there. The status
+            // deliberately omits 'Unpublished' so the published-URL and preview links stay available.
+            if (isDraft) {
+                const lastPublished: PublishedStateVersion | null = lastPublishedVersion(allVersions);
+                const priorStatus: string = lastPublished ? mapStateToStatus(lastPublished.published).status : 'published';
+                const priorDate: string = publishedWhen ? ` on ${publishedWhen.toISOString().slice(0, 10)}` : '';
+                return formatResultField('Published','Outdated (draft)','warn',
+                    `An earlier version was published as <b>'${priorStatus}'</b>${priorDate}, but the scene has changed since and no publish record exists. `
+                    + 'It may still be live in EDAN. Republish or unpublish to confirm its state.');
+            }
             return formatResultField('Published','Unpublished','pass','Scene is not currently published.');
+        }
 
         const { status, notes } = mapStateToStatus(publishedEnum);
         if (isDraft)

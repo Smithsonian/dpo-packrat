@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 /**
  * AuditLifelineTable
@@ -15,7 +15,7 @@
  * modal with the full pretty-printed payload.
  */
 import { Box, Typography, Button, Dialog, DialogTitle, DialogContent, DialogActions, Link, IconButton } from '@material-ui/core';
-import CloseIcon from '@material-ui/icons/Close';
+import { Close as CloseIcon } from '@material-ui/icons';
 import clsx from 'clsx';
 import React, { useEffect, useState } from 'react';
 import API from '../../../../../api';

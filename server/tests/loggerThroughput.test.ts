@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 import { RecordKeeper as RK } from '../records/recordKeeper';
 import { Logger } from '../records/logger/log';
 import { Config } from '../config';
@@ -60,7 +60,7 @@ d('Logger throughput + reliability (rate manager)', () => {
             const rate: number = Math.round(unique.size / Math.max(elapsedSec, 0.001));
 
             // Report (visible in test output) so the safe sustained rate can be read off.
-            // eslint-disable-next-line no-console
+             
             console.log(`[logger-throughput] N=${N} delivered=${posted.length} unique=${unique.size} ` +
                 `duplicates=${duplicates} missing=${missing.length} elapsed=${elapsedSec.toFixed(2)}s ` +
                 `rate≈${rate}/s targetRate=${Config.log.targetRate}`);

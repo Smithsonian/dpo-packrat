@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 /* eslint-disable react-hooks/exhaustive-deps */
 
 /**
@@ -31,8 +31,7 @@ import lodash from 'lodash';
 import { toast } from 'react-toastify';
 
 // icons
-import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from '@material-ui/icons';
 
 const useStyles = makeStyles(({ palette }) => ({
     container: {
@@ -643,7 +642,7 @@ function Model(props: ModelProps): React.ReactElement {
                                             </TableCell>
                                             <TableCell className={tableClasses.tableCell}>
                                                 <Select
-                                                    value={String(!model.skipSceneGenerate) ?? ''}
+                                                    value={String(!model.skipSceneGenerate)}
                                                     name='skipSceneGenerate'
                                                     onChange={setSceneGenerate}
                                                     disableUnderline

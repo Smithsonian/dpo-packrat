@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 /* eslint-disable react-hooks/exhaustive-deps */
 
 /**
@@ -8,8 +8,7 @@
  * for the Repository UI.
  */
 import { makeStyles, createStyles } from '@material-ui/core/styles';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import { ChevronRight as ChevronRightIcon, ExpandMore as ExpandMoreIcon } from '@material-ui/icons';
 import { TreeView } from '@material-ui/lab';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader } from '../../../../components';

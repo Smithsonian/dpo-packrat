@@ -1,5 +1,5 @@
-/* eslint-disable react/jsx-max-props-per-line */
-/* eslint-disable react/jsx-boolean-value */
+ 
+ 
 
 import { Box, FormControl, FormHelperText, InputLabel, Button } from '@material-ui/core';
 import { makeStyles, createStyles } from '@material-ui/core/styles';

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/explicit-module-boundary-types, no-constant-condition */
+ 
 import * as WF from '../../interface';
 import { WorkflowJobParameters } from './WorkflowJob';
 import * as COOK from '../../../job/impl/Cook';

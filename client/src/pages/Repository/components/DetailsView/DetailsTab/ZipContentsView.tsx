@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable react/display-name */
+ 
+ 
 /**
  * ZipContentsView
  *
@@ -19,15 +19,17 @@
  * Generic — works for any ZIP asset (volumetric, photogrammetry bulk, scene
  * archive, etc.). Currently embedded inline on the Asset Version detail page.
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Tooltip, Typography } from '@material-ui/core';
 import { createMuiTheme, MuiThemeProvider } from '@material-ui/core/styles';
 import { GetApp, Visibility } from '@material-ui/icons';
-import MUIDataTable from 'mui-datatables';
+import MUIDataTableDefault from 'mui-datatables';
 import clsx from 'clsx';
 import API from '../../../../../api';
 import { DataTableOptions } from '../../../../../types/component';
 import { useStyles } from './AssetGrid';
+
+const MUIDataTable = (MUIDataTableDefault as unknown as { default?: typeof MUIDataTableDefault }).default ?? MUIDataTableDefault;
 
 interface ZipEntry {
     path: string;

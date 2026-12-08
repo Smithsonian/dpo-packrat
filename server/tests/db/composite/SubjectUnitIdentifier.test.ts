@@ -4,8 +4,7 @@ import * as COMMON from '@dpo-packrat/common';
 import * as UTIL from '../api';
 import { RecordKeeper as RK } from '../../../records/recordKeeper';
 
-afterAll(async done => {
-    done();
+afterAll(async () => {
 });
 
 // *******************************************************************

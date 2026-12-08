@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+ 
+ 
 import * as fs from 'fs';
 import * as path from 'path';
 import * as ST from './SharedTypes';

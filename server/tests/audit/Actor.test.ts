@@ -40,14 +40,14 @@ describe('resolveActorFromRequest', () => {
     type FakeReq = { user?: { idUser?: number } };
     test('returns user actor when req.user.idUser present', () => {
         const req = { user: { idUser: 99 } } as unknown as FakeReq;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         const a = resolveActorFromRequest(req as any, 'WebDAV');
         expect(a).toEqual(Actor.user(99));
     });
 
     test('falls back to system(subsystem) without authenticated user', () => {
         const req = {} as unknown as FakeReq;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         const a = resolveActorFromRequest(req as any, 'WebDAV');
         expect(a).toEqual(Actor.system('WebDAV'));
     });

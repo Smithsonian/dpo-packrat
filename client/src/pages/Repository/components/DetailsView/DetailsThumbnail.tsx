@@ -76,20 +76,22 @@ function DetailsThumbnail(props: DetailsThumbnailProps): React.ReactElement {
 
     // useEffect for on mount to include necessary Voyager scripts/CSS
     useEffect(() => {
-        const css = document.createElement('link');
-        css.rel = 'stylesheet';
-        css.href = Config.voyager.storyCSS;
-        document.head.appendChild(css);
-
-        const script = document.createElement('script');
-        script.src = Config.voyager.storyJS; // specific version: 'https://3d-api.si.edu/resources/js/v0.50.0/voyager-story.min.js';
-        script.async = true;
-        document.body.appendChild(script);
-
-        return () => {
-            document.body.removeChild(script);
-            document.head.removeChild(css);
-        };
+        // Idempotent load: Voyager's bundle registers global custom elements (ff-*) that cannot be
+        // redefined, so guard against injecting the same script/stylesheet twice (a second mount,
+        // or the VoyagerStory component also loading it). Left in place on unmount — removing the
+        // <script> does not un-register the custom elements, and re-adding re-executes and throws.
+        if (!document.querySelector(`link[href="${Config.voyager.storyCSS}"]`)) {
+            const css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = Config.voyager.storyCSS;
+            document.head.appendChild(css);
+        }
+        if (!document.querySelector(`script[src="${Config.voyager.storyJS}"]`)) {
+            const script = document.createElement('script');
+            script.src = Config.voyager.storyJS;
+            script.async = true;
+            document.body.appendChild(script);
+        }
     }, []);
 
     // useEffect for on mounted, or if id changes, to grab incoming parameters

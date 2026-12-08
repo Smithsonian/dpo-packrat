@@ -1,16 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 /**
  * DateInputField
  *
  * This component renders id date input fields used in metadata components.
  */
-import DateFnsUtils from '@date-io/date-fns';
+import DateFnsUtilsDefault from '@date-io/date-fns';
 import { fade, makeStyles } from '@material-ui/core/styles';
 import { KeyboardDatePicker, MuiPickersUtilsProvider } from '@material-ui/pickers';
 import { MaterialUiPickersDate } from '@material-ui/pickers/typings/date';
 import React from 'react';
 import { Colors } from '../../theme';
 import { ViewableProps } from '../../types/repository';
+
+const DateFnsUtils = (DateFnsUtilsDefault as unknown as { default?: typeof DateFnsUtilsDefault }).default ?? DateFnsUtilsDefault;
 
 const useStyles = makeStyles(({ palette, typography, breakpoints }) => ({
     date: {

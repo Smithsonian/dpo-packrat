@@ -838,7 +838,7 @@ export class SceneMigration {
         return { success: false, error, ...props };
     }
 
-    private log(scope: string, message: string): void { // eslint-disable-line @typescript-eslint/no-explicit-any
+    private log(scope: string, message: string): void {  
         RK.logInfo(RK.LogSection.eMIG,scope,message,{ ...this.scenePackage },'Utils.Migration.Scene');
     }
 

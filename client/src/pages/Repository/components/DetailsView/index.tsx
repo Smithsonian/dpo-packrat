@@ -24,8 +24,7 @@ import {
     Typography,
     Tooltip
 } from '@material-ui/core';
-import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from '@material-ui/icons';
 import { ToggleButton, ToggleButtonGroup } from '@material-ui/lab';
 import { makeStyles } from '@material-ui/core/styles';
 import React, { useEffect, useState } from 'react';
@@ -222,7 +221,7 @@ function DetailsView(): React.ReactElement {
     const params = useParams<DetailsParams>();
     const [modalOpen, setModalOpen] = useState(false);
     const [details, setDetails] = useState<DetailsFields>({});
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const [detailQuery, setDetailQuery] = useState<any>({});
     const [isUpdatingData, setIsUpdatingData] = useState(false);
     const [isGeneratingDownloads, setIsGeneratingDownloads] = useState(false);
@@ -1344,8 +1343,6 @@ export function getNoticeConfig(properties: ObjectPropertyResult[] | null, conta
     // support other notices/flags to the user.
     if(!properties)
         return { show: false, state: 'info', title: '' };
-
-    console.log(contact);
 
     // see if we have a sensitivity notice
     const sensitiveProps: ObjectPropertyResult | undefined = properties.filter(p => p.propertyType.toLowerCase() === 'sensitivity' && p.level > 0)

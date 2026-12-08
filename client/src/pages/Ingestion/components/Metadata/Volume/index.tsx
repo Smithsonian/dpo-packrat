@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 /* eslint-disable react-hooks/exhaustive-deps */
 /**
  * Metadata - Volume
@@ -29,7 +29,7 @@ import ObjectSelectModal from '../Model/ObjectSelectModal';
 import { useStyles as useTableStyles } from '../../../../Repository/components/DetailsView/DetailsTab/CaptureDataDetails';
 import { makeStyles } from '@material-ui/core/styles';
 import API from '../../../../../api';
-import WarningRoundedIcon from '@material-ui/icons/WarningRounded';
+import { WarningRounded as WarningRoundedIcon } from '@material-ui/icons';
 import { parseFileId } from '../../../../../store/utils';
 import { RelatedObjectType, GetSubjectDocument } from '../../../../../types/graphql';
 import { apolloClient } from '../../../../../graphql/index';

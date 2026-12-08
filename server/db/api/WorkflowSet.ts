@@ -1,4 +1,4 @@
-/* eslint-disable camelcase */
+ 
 import { WorkflowSet as WorkflowSetBase } from '@prisma/client';
 import * as DBC from '../connection';
 import * as DBAPI from '../';

@@ -113,22 +113,22 @@ export class PublishSubject {
                 case 'record id':                   this.edanMDM.descriptiveNonRepeating.record_ID              = values[0];    nonRepeating = true; break;
                 case 'unit':                        await this.handleUnit(values[0]);                                           nonRepeating = true; break;
                 case 'license':                     await this.handleLicense(values[0]);                                        nonRepeating = true; break;
-                case 'license text':                this.edanMDM.descriptiveNonRepeating.metadata_usage!.content = values[0];   nonRepeating = true; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                case 'license text':                this.edanMDM.descriptiveNonRepeating.metadata_usage!.content = values[0];   nonRepeating = true; break;  
 
-                case 'object type':                 this.edanMDM.indexedStructured!.object_type                 = values; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'date':                        this.edanMDM.indexedStructured!.date                        = values; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'place':                       this.edanMDM.indexedStructured!.place                       = values; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'topic':                       this.edanMDM.indexedStructured!.topic                       = values; break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                case 'object type':                 this.edanMDM.indexedStructured!.object_type                 = values; break;  
+                case 'date':                        this.edanMDM.indexedStructured!.date                        = values; break;  
+                case 'place':                       this.edanMDM.indexedStructured!.place                       = values; break;  
+                case 'topic':                       this.edanMDM.indexedStructured!.topic                       = values; break;  
 
-                case 'identifier (ft)':             this.edanMDM.freetext!.identifier           = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'data source (ft)':            this.edanMDM.freetext!.dataSource           = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'date (ft)':                   this.edanMDM.freetext!.date                 = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'name (ft)':                   this.edanMDM.freetext!.name                 = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'object rights (ft)':          this.edanMDM.freetext!.objectRights         = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'place (ft)':                  this.edanMDM.freetext!.place                = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'taxonomic name (ft)':         this.edanMDM.freetext!.taxonomicName        = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'notes (ft)':                  this.edanMDM.freetext!.notes                = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-                case 'physical description (ft)':   this.edanMDM.freetext!.physicalDescription  = PublishSubject.transformIntoLabelContent(values); break; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+                case 'identifier (ft)':             this.edanMDM.freetext!.identifier           = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'data source (ft)':            this.edanMDM.freetext!.dataSource           = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'date (ft)':                   this.edanMDM.freetext!.date                 = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'name (ft)':                   this.edanMDM.freetext!.name                 = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'object rights (ft)':          this.edanMDM.freetext!.objectRights         = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'place (ft)':                  this.edanMDM.freetext!.place                = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'taxonomic name (ft)':         this.edanMDM.freetext!.taxonomicName        = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'notes (ft)':                  this.edanMDM.freetext!.notes                = PublishSubject.transformIntoLabelContent(values); break;  
+                case 'physical description (ft)':   this.edanMDM.freetext!.physicalDescription  = PublishSubject.transformIntoLabelContent(values); break;  
             }
 
             if (nonRepeating && values.length > 1)
@@ -182,7 +182,7 @@ export class PublishSubject {
 
     private async handleLicense(licenseText: string): Promise<H.IOResults> {
         const access: string = (licenseText.toLowerCase() === 'cc0, publishable w/ downloads') ? 'CC0' : 'Usage conditions apply';
-        this.edanMDM.descriptiveNonRepeating.metadata_usage!.access = access; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+        this.edanMDM.descriptiveNonRepeating.metadata_usage!.access = access;  
         return this.returnResults(true);
     }
 

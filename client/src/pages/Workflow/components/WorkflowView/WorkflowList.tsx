@@ -1,9 +1,9 @@
 import React from 'react';
-import MUIDataTable from 'mui-datatables';
+import MUIDataTableDefault from 'mui-datatables';
 import { createMuiTheme, MuiThemeProvider } from '@material-ui/core/styles';
 import { makeStyles } from '@material-ui/core/styles';
 import { Box, TablePagination, Tooltip } from '@material-ui/core';
-import WarningRoundedIcon from '@material-ui/icons/WarningRounded';
+import { WarningRounded as WarningRoundedIcon } from '@material-ui/icons';
 import { useWorkflowStore } from '../../../../store';
 import { formatDateAndTime } from '../../../../utils/shared';
 import SetIcon from '../../../../assets/images/Workflow_Set_Icon.svg';
@@ -19,6 +19,8 @@ import API from '../../../../api';
 import WorkflowReportViewer, { WorkflowReportHeader } from './WorkflowReportViewer';
 import { parseWorkflowSummary } from './workflowSummary';
 import clsx from 'clsx';
+
+const MUIDataTable = (MUIDataTableDefault as unknown as { default?: typeof MUIDataTableDefault }).default ?? MUIDataTableDefault;
 
 interface WorkflowIconProps {
     reportType: eWorkflowLinkType;

@@ -15,9 +15,8 @@ let idVMetadataSource: number | undefined = undefined;
 let itemNumber: number = 0;
 
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 describe('Metadata Setup', () => {

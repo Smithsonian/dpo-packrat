@@ -1,8 +1,7 @@
-/* eslint-disable react/display-name */
-/* eslint-disable import/no-unresolved */
-/* eslint-disable @typescript-eslint/ban-types */
+ 
+ 
 /* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,7 +15,7 @@ import GenericBreadcrumbsView from '../../../../components/shared/GenericBreadcr
 import { useLicenseStore, useUserStore } from '../../../../store';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
-import Clear from '@material-ui/icons/Clear';
+import { Clear } from '@material-ui/icons';
 import DataTable from '../shared/DataTable';
 import { DataTableOptions } from '../../../../types/component';
 import clsx from 'clsx';

@@ -1,4 +1,4 @@
-/* eslint-disable react/jsx-max-props-per-line */
+ 
 
 import { Box, Typography, Button, Tooltip } from '@material-ui/core';
 import clsx from 'clsx';
@@ -9,7 +9,7 @@ import { truncateWithEllipses, eIngestionMode } from '../../../../../constants/h
 import { rollbackSystemObjectVersion, useObjectAssets } from '../../../hooks/useDetailsView';
 import { useStyles } from './AssetGrid';
 import { PublishedStateEnumToString, eSystemObjectType } from '@dpo-packrat/common';
-import GetAppIcon from '@material-ui/icons/GetApp';
+import { GetApp as GetAppIcon } from '@material-ui/icons';
 import { SystemObjectVersion } from '../../../../../types/graphql';
 import { toast } from 'react-toastify';
 import { toastError } from '../../../../../utils/toastError';
@@ -80,8 +80,9 @@ function ObjectVersionsTable(props: ObjectVersionsTableProps): React.ReactElemen
     };
 
     let onAddVersion = () => {};
-    if (data && data.getAssetDetailsForSystemObject?.assetDetailRows?.[0]) {
-        const { idAsset } = data.getAssetDetailsForSystemObject?.assetDetailRows?.[0];
+    const assetDetailRow = data?.getAssetDetailsForSystemObject?.assetDetailRows?.[0];
+    if (assetDetailRow) {
+        const { idAsset } = assetDetailRow;
         onAddVersion = () => {
             onUploaderOpen(eIngestionMode.eUpdate, { idAsset });
         };

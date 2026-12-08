@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable react/display-name */
+ 
 import React, { useState, useEffect } from 'react';
 import { Box, InputLabel, FormControl, IconButton, TextField, Button, Select, MenuItem, TablePagination } from '@material-ui/core';
 import { makeStyles, createStyles } from '@material-ui/core/styles';
@@ -14,7 +14,7 @@ import { eSubjectUnitIdentifierSortColumns } from '@dpo-packrat/common';
 import DataTable from '../shared/DataTable';
 import { DataTableOptions } from '../../../../types/component';
 import clsx from 'clsx';
-import Clear from '@material-ui/icons/Clear';
+import { Clear } from '@material-ui/icons';
 import { ePaginationChange } from '../../../../store';
 import { EmptyTable } from '../../../../components';
 import { useAdminSubjectStore } from '../../store/adminSubject';

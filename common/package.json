@@ -1,6 +1,6 @@
 {
   "name": "@dpo-packrat/common",
-  "version": "0.9.44",
+  "version": "0.9.47",
   "private": true,
   "license": "Apache-2.0",
   "description": "Packrat logic shared between client and server",
@@ -26,6 +26,7 @@
       "url": "https://github.com/shintung00"
     }
   ],
+  "main": "build/index.js",
   "typings": "build/index.d.ts",
   "scripts": {
     "start": "yarn build:dev && concurrently 'yarn build:watch' 'yarn server:start'",
@@ -38,7 +39,7 @@
     "test": "jest --passWithNoTests"
   },
   "volta": {
-    "node": "18.9.0",
+    "node": "24.22.3",
     "yarn": "1.22.10"
   }
 }

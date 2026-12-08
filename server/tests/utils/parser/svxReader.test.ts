@@ -7,9 +7,8 @@ import { RecordKeeper as RK } from '../../../records/recordKeeper';
 
 const mockScene = (folder: string, fileName: string) => join(__dirname, `../../mock/scenes/${folder}/${fileName}`);
 /*
-afterAll(async done => {
+afterAll(async () => {
     await H.Helpers.sleep(2000);
-    done();
 });
 */
 describe('SvxReader', () => {
