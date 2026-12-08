@@ -92,6 +92,7 @@ export interface IReader
 
 export interface INavigation
 {
+    autoRotationSpeed: any;
     type: TNavigationType;
     enabled: boolean;
     autoZoom: boolean;
@@ -141,6 +142,7 @@ export interface IGrid
 {
     visible: boolean;
     color: number[];
+    opacity: number;
 }
 
 export interface IEnvironment
@@ -173,9 +175,9 @@ export interface ITape
 export interface ISlicer
 {
     enabled: boolean;
-    axis: TSliceAxis;
-    inverted: boolean;
-    position: number;
+    axis?: TSliceAxis;
+    inverted?: boolean;
+    position?: number;
     color: number[];
 }
 
