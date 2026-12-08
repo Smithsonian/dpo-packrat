@@ -1344,8 +1344,6 @@ export function getNoticeConfig(properties: ObjectPropertyResult[] | null, conta
     if(!properties)
         return { show: false, state: 'info', title: '' };
 
-    console.log(contact);
-
     // see if we have a sensitivity notice
     const sensitiveProps: ObjectPropertyResult | undefined = properties.filter(p => p.propertyType.toLowerCase() === 'sensitivity' && p.level > 0)
         .reduce<ObjectPropertyResult | undefined>((max, cur) => {
