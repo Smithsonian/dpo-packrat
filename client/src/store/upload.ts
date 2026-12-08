@@ -474,7 +474,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
                     const failedEvent: UploadFailedEvent = { id, message: error || 'Unknown error' };
                     UploadEvents.dispatch(UploadEventType.FAILED, failedEvent);
 
-                    global.alert('The Packrat user is no longer authenticated. Please login.');
+                    window.alert('The Packrat user is no longer authenticated. Please login.');
                     window.location.href = ROUTES.LOGIN;
                 }
             }
@@ -513,7 +513,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
             return;
         }
 
-        const isConfirmed = global.confirm('Do you want to discard selected items?');
+        const isConfirmed = window.confirm('Do you want to discard selected items?');
         if (!isConfirmed)
             return;
 
