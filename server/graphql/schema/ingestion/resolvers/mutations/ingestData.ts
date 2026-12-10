@@ -2177,6 +2177,10 @@ class IngestDataWorker extends ResolverBase {
                 RK.logError(RK.LogSection.eGQL,'promote assets failed',`unable to ingest assetVersion: ${IAR.error}`, { idAssetVersion },'GraphQL.Ingestion.Data');
                 await this.appendToWFReport(`<b>Asset Ingestion Failed</b>: ${IAR.error}`);
             } else {
+                // every file in the package matched the hash of its current version, so nothing was stored
+                if (IAR.assetsUnzipped && !IAR.assetsIngested)
+                    await this.appendToWFReport(`<b>No files changed</b>: ${assetVersionDB.FileName} is identical to the current version, so no new file versions were created`
+                        + (SOBased instanceof DBAPI.Model ? ' and scene generation was not started' : ''));
                 if (IAR.assetVersions) {
                     for (const assetVersion of IAR.assetVersions) {
                         const SOI: DBAPI.SystemObjectInfo | undefined = await CACHE.SystemObjectCache.getSystemFromAssetVersion(assetVersion);
