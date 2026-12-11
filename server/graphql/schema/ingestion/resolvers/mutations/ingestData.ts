@@ -32,6 +32,7 @@ import { AuditFactory } from '../../../../../audit/interface/AuditFactory';
 import { withAuditTransaction } from '../../../../../audit/withAuditTransaction';
 import { eAuditType } from '../../../../../db/api/ObjectType';
 import { ASL } from '../../../../../utils/localStore';
+import { ModelPackageInspection, modelPackageIssuesMessage } from '../../../../../utils/modelPackage';
 import * as fs from 'fs';
 
 /**
@@ -1466,8 +1467,8 @@ class IngestDataWorker extends ResolverBase {
             return false;
         }
 
-        // Examine model.idAsset; if Asset.idVAssetType -> model or model geometry file, then
-        // Lookup SystemObject from Asset.idSystemObject; if idModel is not null, then use that idModel
+        // An update is uploaded against one of the model's assets, which may be its geometry, material
+        // library or a texture. Whichever it is, the asset's owner identifies the model being updated.
         let idModel: number = 0;
         if (model.idAsset) {
             const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(model.idAssetVersion);
@@ -1482,17 +1483,15 @@ class IngestDataWorker extends ResolverBase {
             }
 
             const assetType: COMMON.eVocabularyID | undefined = await asset.assetType();
-            if (assetType === COMMON.eVocabularyID.eAssetAssetTypeModel ||
-                assetType === COMMON.eVocabularyID.eAssetAssetTypeModelGeometryFile) {
-                const SO: DBAPI.SystemObject | null = asset.idSystemObject ? await DBAPI.SystemObject.fetch(asset.idSystemObject) : null;
-                if (!SO) {
-                    RK.logError(RK.LogSection.eGQL,'create model objects failed','unable to fetch model asset system object',{ asset },'GraphQL.Ingestion.Data');
-                    return false;
-                }
-
-                if (SO.idModel)                 // Is this a model?
-                    idModel = SO.idModel;       // Yes: Use it!
+            const SO: DBAPI.SystemObject | null = asset.idSystemObject ? await DBAPI.SystemObject.fetch(asset.idSystemObject) : null;
+            if (!SO && (assetType === COMMON.eVocabularyID.eAssetAssetTypeModel ||
+                assetType === COMMON.eVocabularyID.eAssetAssetTypeModelGeometryFile)) {
+                RK.logError(RK.LogSection.eGQL,'create model objects failed','unable to fetch model asset system object',{ asset },'GraphQL.Ingestion.Data');
+                return false;
             }
+
+            if (SO?.idModel)                // Is this asset owned by a model?
+                idModel = SO.idModel;       // Yes: Use it!
         }
 
         let modelDB: DBAPI.Model | null = idModel ? await DBAPI.Model.fetch(idModel) : null;
@@ -2169,7 +2168,10 @@ class IngestDataWorker extends ResolverBase {
                 idSystemObject: null,
                 opInfo,
                 Comment: AVInfo.Comment,
-                doNotSendIngestionEvent: true
+                doNotSendIngestionEvent: true,
+                // an upload for a master model is the whole model: its files replace the model's file list
+                modelPackage: !AVInfo.isAttachment && !AVInfo.noZipCrack && !assetVersionDB.BulkIngest
+                    && SOBased instanceof DBAPI.Model && await SOBased.isMaster()
             };
 
             const IAR: IngestAssetResultCook = await AssetStorageAdapter.ingestAsset(ingestAssetInput);
@@ -2430,6 +2432,21 @@ class IngestDataWorker extends ResolverBase {
                             RK.logError(RK.LogSection.eGQL,'validate input failed','will not create the inappropriate parent-child relationship between model and object',{ type: COMMON.eSystemObjectType[derivedObject.objectType] },'GraphQL.Ingestion.Data');
                             return { success: false, error };
                         }
+                    }
+                }
+
+                // A new master model must be a complete package. The purpose is chosen during ingestion, so
+                // this is the first point a new upload is known to be a master model; an update of an existing
+                // master model is checked when it is uploaded.
+                const vPurposeMaster: DBAPI.Vocabulary | undefined = await CACHE.VocabularyCache.vocabularyByEnum(COMMON.eVocabularyID.eModelPurposeMaster);
+                if (vPurposeMaster && model.purpose === vPurposeMaster.idVocabulary && !model.idAsset && !model.downloadType && model.idAssetVersion) {
+                    const packageAV: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(model.idAssetVersion);
+                    const inspection: ModelPackageInspection | null = (packageAV && !packageAV.BulkIngest)
+                        ? await AssetStorageAdapter.inspectStagedModelPackage(packageAV) : null;
+                    if (packageAV && inspection && inspection.issues.length > 0) {
+                        const error: string = modelPackageIssuesMessage(inspection.issues, COMMON.fileExtension(packageAV.FileName) === '.zip');
+                        RK.logError(RK.LogSection.eGQL,'validate input failed','master model package is not complete',{ idAssetVersion: model.idAssetVersion, fileName: packageAV.FileName, issues: inspection.issues },'GraphQL.Ingestion.Data');
+                        return { success: false, error };
                     }
                 }
 

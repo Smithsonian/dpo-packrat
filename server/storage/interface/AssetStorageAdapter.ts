@@ -7,6 +7,8 @@ import * as REP from '../../report/interface';
 import * as H from '../../utils/helpers';
 import * as ST from '../impl/LocalStorage/SharedTypes';
 import { ZipFile, ZipStream, IOResults, IZip } from '../../utils';
+import { inspectStagedModelPackage, ModelPackageInspection } from '../../utils/modelPackage';
+import { SingleFileZip } from '../../utils/singleFileZip';
 import { BagitReader, BAGIT_DATA_DIRECTORY, BulkIngestReader, IngestMetadata } from '../../utils/parser';
 import { StorageFactory } from './StorageFactory';
 import { IStorage } from './IStorage';
@@ -41,6 +43,12 @@ export type IngestAssetInput = {
     Comment: string | null;                     // Optional comment used to create new system object version
     doNotSendIngestionEvent?: boolean | undefined;
     doNotUpdateParentVersion?: boolean | undefined;
+    /**
+     * The upload is a complete master model. A zip is unpacked whichever of the model's assets it was
+     * uploaded against, a single file is matched to the model's files by name like a zip entry, and
+     * the uploaded files become the model's entire file list for the new version.
+     */
+    modelPackage?: boolean | undefined;
 };
 
 export type IngestAssetResult = {
@@ -442,6 +450,19 @@ export class AssetStorageAdapter {
         return null;
     }
 
+    /**
+     * Inspects an uploaded model that is still in staging -- the entries of a zip, or the single file --
+     * against the master model package rules. Returns null when the upload cannot be read.
+     */
+    static async inspectStagedModelPackage(assetVersion: DBAPI.AssetVersion): Promise<ModelPackageInspection | null> {
+        const storage: IStorage | null = await StorageFactory.getInstance(); /* istanbul ignore next */
+        if (!storage || !assetVersion.StorageKeyStaging)
+            return null;
+        const stagingPath: string = await storage.stagingFileName(assetVersion.StorageKeyStaging);
+        return inspectStagedModelPackage(stagingPath, assetVersion.FileName,
+            (fileName: string) => VocabularyCache.mapModelFileByExtensionID(fileName) !== undefined);
+    }
+
     static async ingestAsset(ingestAssetInput: IngestAssetInput): Promise<IngestAssetResult> {
         const { SOBased, idSystemObject, Comment, doNotUpdateParentVersion } = ingestAssetInput;
         const context = { fileName: ingestAssetInput.assetVersion.FileName, idAsset: ingestAssetInput.assetVersion.idAsset, idAssetVersion: ingestAssetInput.assetVersion.idAssetVersion };
@@ -515,7 +536,7 @@ export class AssetStorageAdapter {
     }
 
     private static async ingestAssetWorker(ingestAssetInput: IngestAssetInput): Promise<IngestAssetResult> {
-        const { asset, assetVersion, allowZipCracking, idSystemObject, opInfo } = ingestAssetInput;
+        const { asset, assetVersion, allowZipCracking, idSystemObject, opInfo, modelPackage } = ingestAssetInput;
         const context = { fileName: asset.FileName, idAsset: asset.idAsset, idAssetVersion: assetVersion.idAssetVersion, idAssetVersionSO: idSystemObject };
 
         if (!idSystemObject) {
@@ -548,18 +569,30 @@ export class AssetStorageAdapter {
         // cracked open. createVolumeDerivedObjects asserts exactly one promoted asset as a
         // backstop against accidental cracking. Do not add the volumetric type here.
         const unzipAssets: boolean = allowZipCracking && isZipFilename &&
-            (eAssetType == COMMON.eVocabularyID.eAssetAssetTypeCaptureDataSetPhotogrammetry ||
+            (modelPackage === true ||
+             eAssetType == COMMON.eVocabularyID.eAssetAssetTypeCaptureDataSetPhotogrammetry ||
              eAssetType == COMMON.eVocabularyID.eAssetAssetTypeCaptureDataFile ||
              eAssetType == COMMON.eVocabularyID.eAssetAssetTypeModel ||
              eAssetType == COMMON.eVocabularyID.eAssetAssetTypeModelGeometryFile ||
              eAssetType == COMMON.eVocabularyID.eAssetAssetTypeScene);
+        // A model package is typed as a model whichever of the model's assets the upload was made against.
+        const eAssetTypePackage: COMMON.eVocabularyID | undefined = modelPackage ? COMMON.eVocabularyID.eAssetAssetTypeModel : undefined;
+        // A single file that updates a master model is a one-file package; an asset that already has an
+        // owner means this upload is a new version of an existing model.
+        const singleFilePackage: boolean = modelPackage === true && !isZipFilename && !assetVersion.BulkIngest && !!asset.idSystemObject;
         if (assetVersion.BulkIngest || unzipAssets) {
             // Use bulkIngestReader to extract contents for assets in and below asset.FilePath
             const CAR: CrackAssetResult = await AssetStorageAdapter.crackAssetWorker(storage, asset, assetVersion); /* istanbul ignore next */
             if (!CAR.success || !CAR.zip)
                 return { success: false, error: CAR.error };
-            IAR = await AssetStorageAdapter.ingestAssetBulkZipWorker(storage, asset, assetVersion, metadata, opInfo, CAR.zip, assetVersion.BulkIngest);
+            IAR = await AssetStorageAdapter.ingestAssetBulkZipWorker(storage, asset, assetVersion, metadata, opInfo, CAR.zip, assetVersion.BulkIngest, eAssetTypePackage);
             await CAR.zip.close();
+        } else if (singleFilePackage) {
+            const single: SingleFileZip = new SingleFileZip(await storage.stagingFileName(assetVersion.StorageKeyStaging), assetVersion.FileName);
+            const loadRes: H.IOResults = await single.load();
+            IAR = loadRes.success
+                ? await AssetStorageAdapter.ingestAssetBulkZipWorker(storage, asset, assetVersion, metadata, opInfo, single, false, eAssetTypePackage)
+                : { success: false, error: loadRes.error };
         } else {
             const affectedSystemObjectIds: Set<number> | null = await DBAPI.SystemObject.computeAffectedByUpdate([asset.idAsset]);
             const ASR: AssetStorageResult = await AssetStorageAdapter.promoteAssetWorker(storage, asset, assetVersion, metadata, opInfo, null);
@@ -760,10 +793,12 @@ export class AssetStorageAdapter {
     }
 
     private static async ingestAssetBulkZipWorker(storage: IStorage, asset: DBAPI.Asset, assetVersion: DBAPI.AssetVersion,
-        metadata: DBAPI.ObjectGraph, opInfo: STORE.OperationInfo, zip: IZip, bulkIngest: boolean): Promise<IngestAssetResult> {
+        metadata: DBAPI.ObjectGraph, opInfo: STORE.OperationInfo, zip: IZip, bulkIngest: boolean,
+        eAssetTypePackage?: COMMON.eVocabularyID | undefined): Promise<IngestAssetResult> {
         const assets: DBAPI.Asset[] = [];
         const assetVersions: DBAPI.AssetVersion[] = [];
-        const eAssetTypeMaster: COMMON.eVocabularyID | undefined = await VocabularyCache.vocabularyIdToEnum(asset.idVAssetType);
+        // the package's type decides how its entries are typed; it defaults to the type of the uploaded asset
+        const eAssetTypeMaster: COMMON.eVocabularyID | undefined = eAssetTypePackage ?? await VocabularyCache.vocabularyIdToEnum(asset.idVAssetType);
         let IAR: IngestAssetResult = { success: true };
         let assetsIngested: boolean = false;
         let affectedSystemObjectIds: Set<number> | null = null;
