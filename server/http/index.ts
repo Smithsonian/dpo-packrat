@@ -45,6 +45,7 @@ import { sceneByUUID } from './routes/api/sceneByUUID';
 import { getAuditLifeline } from './routes/api/auditLifeline';
 import { getZipContents } from './routes/api/zipContents';
 import { getZipEntry } from './routes/api/zipEntry';
+import { getModelUpdatePreview } from './routes/api/modelUpdatePreview';
 import { getVolumeInspection } from './routes/api/volumeInspection';
 import { getCaptureDataLatestZip } from './routes/api/captureDataLatestZip';
 
@@ -303,6 +304,9 @@ export class HttpServer {
         this.app.get('/api/zip-entry/:idAssetVersion', getZipEntry);
         this.app.get('/api/asset-version/:idAssetVersion/volume-inspection', getVolumeInspection);
         this.app.get('/api/capture-data/:idSystemObject/latest-zip', getCaptureDataLatestZip);
+
+        // Master model update — what an uploaded new version replaces, adds and removes
+        this.app.get('/api/model/update-preview/:idAssetVersion', getModelUpdatePreview);
 
         this.app.get('/api/contact',getContact);                        // get all contacts
         this.app.get('/api/contact/:id',getContact);                    // get a specific contact

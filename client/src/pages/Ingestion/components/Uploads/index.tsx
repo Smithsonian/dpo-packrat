@@ -14,7 +14,9 @@ import { toast } from 'react-toastify';
 import { toastError } from '../../../../utils/toastError';
 import { SidebarBottomNavigator } from '../../../../components';
 import { HOME_ROUTES, INGESTION_ROUTE, resolveSubRoute } from '../../../../constants';
-import { useMetadataStore, useUploadStore, useVocabularyStore } from '../../../../store';
+import { IngestionFile, useMetadataStore, useUploadStore, useVocabularyStore } from '../../../../store';
+import API from '../../../../api';
+import ModelUpdateConfirmModal, { ModelUpdatePreview } from './ModelUpdateConfirmModal';
 import { Colors } from '../../../../theme';
 import { UploadCompleteEvent, UploadEvents, UploadEventType, UploadFailedEvent, UploadProgressEvent, UploadSetCancelEvent } from '../../../../utils/events';
 import UploadCompleteList from './UploadCompleteList';
@@ -77,6 +79,8 @@ function Uploads(): React.ReactElement {
     const [discardingFiles, setDiscardingFiles] = useState(false);
     // this state will be responsible for feeding metadata the info it needs for update
     const [updatedAssetVersionMetadata, setUpdatedAssetVersionMetadata] = useState();
+    // the master model update awaiting the user's confirmation, with the callback that reports their answer
+    const [pendingModelUpdate, setPendingModelUpdate] = useState<{ preview: ModelUpdatePreview; resolve: (confirmed: boolean) => void } | null>(null);
 
     const [updateVocabularyEntries, getEntries] = useVocabularyStore(state => [state.updateVocabularyEntries, state.getEntries]);
     const [completed, discardFiles, getSelectedFiles, selectFile] = useUploadStore(state => [
@@ -161,6 +165,30 @@ function Uploads(): React.ReactElement {
         }
     };
 
+    // Shows the confirmation for each selected upload that is a new version of a master model, one at a
+    // time. Resolves false when the user cancels one or a preview cannot be produced.
+    const confirmModelUpdates = async (files: IngestionFile[]): Promise<boolean> => {
+        for (const file of files) {
+            if (!file.idAsset)
+                continue;
+            setGettingAssetDetails(true);
+            const result = await API.getModelUpdatePreview(Number(file.id));
+            setGettingAssetDetails(false);
+            if (!result?.success) {
+                toastError(result, `Unable to preview the update from ${file.name}`);
+                return false;
+            }
+            if (!result.data)
+                continue;
+
+            const confirmed: boolean = await new Promise<boolean>(resolve => setPendingModelUpdate({ preview: result.data, resolve }));
+            setPendingModelUpdate(null);
+            if (!confirmed)
+                return false;
+        }
+        return true;
+    };
+
     const onIngest = async (): Promise<void> => {
         const nextStep = resolveSubRoute(HOME_ROUTES.INGESTION, INGESTION_ROUTE.ROUTES.SUBJECT_MEDIA_GROUP);
         try {
@@ -186,6 +214,10 @@ function Uploads(): React.ReactElement {
 
             toast.dismiss();
             const toBeIngested = getSelectedFiles(completed, true);
+
+            // a new version of a master model replaces the model's files, so the user confirms what changes first
+            if (!await confirmModelUpdates(toBeIngested))
+                return;
 
             // if every selected file is for update OR attach, skip the subject/items step
             if (toBeIngested.every(file => file.idAsset ||  file.idSOAttachment)) {
@@ -229,6 +261,11 @@ function Uploads(): React.ReactElement {
                     />
                 </KeepAlive>
             </Box>
+            <ModelUpdateConfirmModal
+                preview={pendingModelUpdate?.preview ?? null}
+                onConfirm={() => pendingModelUpdate?.resolve(true)}
+                onCancel={() => pendingModelUpdate?.resolve(false)}
+            />
         </Box>
     );
 }

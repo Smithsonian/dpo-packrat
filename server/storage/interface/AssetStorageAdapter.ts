@@ -7,7 +7,7 @@ import * as REP from '../../report/interface';
 import * as H from '../../utils/helpers';
 import * as ST from '../impl/LocalStorage/SharedTypes';
 import { ZipFile, ZipStream, IOResults, IZip } from '../../utils';
-import { inspectStagedModelPackage, ModelPackageInspection } from '../../utils/modelPackage';
+import { inspectModelPackage, modelPackageSourceFromZip, ModelPackageInspection } from '../../utils/modelPackage';
 import { SingleFileZip } from '../../utils/singleFileZip';
 import { BagitReader, BAGIT_DATA_DIRECTORY, BulkIngestReader, IngestMetadata } from '../../utils/parser';
 import { StorageFactory } from './StorageFactory';
@@ -455,12 +455,35 @@ export class AssetStorageAdapter {
      * against the master model package rules. Returns null when the upload cannot be read.
      */
     static async inspectStagedModelPackage(assetVersion: DBAPI.AssetVersion): Promise<ModelPackageInspection | null> {
+        const zip: IZip | null = await AssetStorageAdapter.openStagedPackage(assetVersion);
+        if (!zip)
+            return null;
+        try {
+            return await inspectModelPackage(await modelPackageSourceFromZip(zip,
+                (fileName: string) => VocabularyCache.mapModelFileByExtensionID(fileName) !== undefined));
+        } finally {
+            await zip.close();
+        }
+    }
+
+    /**
+     * Opens an upload that is still in staging as a package: a zip as itself, any other file as a package
+     * holding that one file. The caller closes it. Returns null when the upload cannot be read.
+     */
+    static async openStagedPackage(assetVersion: DBAPI.AssetVersion): Promise<IZip | null> {
         const storage: IStorage | null = await StorageFactory.getInstance(); /* istanbul ignore next */
         if (!storage || !assetVersion.StorageKeyStaging)
             return null;
         const stagingPath: string = await storage.stagingFileName(assetVersion.StorageKeyStaging);
-        return inspectStagedModelPackage(stagingPath, assetVersion.FileName,
-            (fileName: string) => VocabularyCache.mapModelFileByExtensionID(fileName) !== undefined);
+        const zip: IZip = (path.extname(assetVersion.FileName).toLowerCase() === '.zip')
+            ? new ZipFile(stagingPath)
+            : new SingleFileZip(stagingPath, assetVersion.FileName);
+        const loadRes: H.IOResults = await zip.load();
+        if (!loadRes.success) {
+            await zip.close();
+            return null;
+        }
+        return zip;
     }
 
     static async ingestAsset(ingestAssetInput: IngestAssetInput): Promise<IngestAssetResult> {

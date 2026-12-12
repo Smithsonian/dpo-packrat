@@ -1,6 +1,5 @@
-import * as fs from 'fs-extra';
 import * as path from 'path';
-import { ZipFile } from './zipFile';
+import { IZip } from './IZip';
 import * as H from './helpers';
 
 /**
@@ -37,6 +36,8 @@ export interface ModelPackageReference {
 }
 
 export interface ModelPackageInspection {
+    /** every file in the package */
+    files: string[];
     /** the package's model file; null unless there is exactly one */
     geometry: string | null;
     references: ModelPackageReference[];
@@ -195,7 +196,7 @@ async function readText(source: ModelPackageSource, file: string): Promise<strin
 
 export async function inspectModelPackage(source: ModelPackageSource): Promise<ModelPackageInspection> {
     const files: string[] = source.files;
-    const result: ModelPackageInspection = { geometry: null, references: [], unverified: [], issues: [] };
+    const result: ModelPackageInspection = { files, geometry: null, references: [], unverified: [], issues: [] };
 
     const geometryFiles: string[] = files.filter(file => source.isGeometry(file));
     if (geometryFiles.length === 0) {
@@ -305,30 +306,13 @@ export async function inspectModelPackage(source: ModelPackageSource): Promise<M
     return result;
 }
 
-/** Inspects an uploaded model held in staging: the entries of a zip, or the single file. Null when a zip cannot be read. */
-export async function inspectStagedModelPackage(stagingPath: string, fileName: string,
-    isGeometry: (fileName: string) => boolean): Promise<ModelPackageInspection | null> {
-    if (path.extname(fileName).toLowerCase() !== '.zip') {
-        return inspectModelPackage({
-            files: [fileName],
-            isGeometry,
-            open: async () => fs.createReadStream(stagingPath),
-        });
-    }
-
-    const zip: ZipFile = new ZipFile(stagingPath);
-    const zipRes: H.IOResults = await zip.load();
-    if (!zipRes.success)
-        return null;
-    try {
-        return await inspectModelPackage({
-            files: await zip.getJustFiles(null),
-            isGeometry,
-            open: (file: string) => zip.streamContent(file),
-        });
-    } finally {
-        await zip.close();
-    }
+/** Presents the files of an opened package (a zip, or a single file wrapped as one) for inspection. */
+export async function modelPackageSourceFromZip(zip: IZip, isGeometry: (fileName: string) => boolean): Promise<ModelPackageSource> {
+    return {
+        files: await zip.getJustFiles(null),
+        isGeometry,
+        open: (file: string) => zip.streamContent(file),
+    };
 }
 
 function describeIssue(issue: ModelPackageIssue): string {
