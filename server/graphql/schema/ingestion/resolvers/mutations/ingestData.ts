@@ -2435,11 +2435,12 @@ class IngestDataWorker extends ResolverBase {
                     }
                 }
 
-                // A new master model must be a complete package. The purpose is chosen during ingestion, so
-                // this is the first point a new upload is known to be a master model; an update of an existing
-                // master model is checked when it is uploaded.
+                // A master model must be a complete package; one with unresolved references or extra files is
+                // never ingested. The purpose is chosen during ingestion, so this is the first point a new
+                // upload is known to be a master model. An update of an existing master model is also checked
+                // when it is uploaded, and is checked again here.
                 const vPurposeMaster: DBAPI.Vocabulary | undefined = await CACHE.VocabularyCache.vocabularyByEnum(COMMON.eVocabularyID.eModelPurposeMaster);
-                if (vPurposeMaster && model.purpose === vPurposeMaster.idVocabulary && !model.idAsset && !model.downloadType && model.idAssetVersion) {
+                if (vPurposeMaster && model.purpose === vPurposeMaster.idVocabulary && !model.downloadType && model.idAssetVersion) {
                     const packageAV: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(model.idAssetVersion);
                     const inspection: ModelPackageInspection | null = (packageAV && !packageAV.BulkIngest)
                         ? await AssetStorageAdapter.inspectStagedModelPackage(packageAV) : null;

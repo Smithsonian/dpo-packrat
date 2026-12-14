@@ -23,15 +23,28 @@ describe('modelFileRole', () => {
 
 describe('texture channels', () => {
     test('MTL statements map to channel names', () => {
-        expect(textureChannelFromMtlKey('map_Kd')).toBe('diffuse');
-        expect(textureChannelFromMtlKey('map_pm')).toBe('metalness');
+        const channels: [string, string][] = [
+            ['map_Ka', 'ambient'], ['map_Kd', 'diffuse'], ['map_Ks', 'specular'], ['map_Ns', 'glossiness'], ['map_d', 'opacity'],
+            ['map_Pr', 'roughness'], ['map_Pm', 'metalness'], ['map_Ps', 'sheen'], ['map_Ke', 'emissive'], ['norm', 'normal'],
+        ];
+        for (const [key, channel] of channels)
+            expect(textureChannelFromMtlKey(key)).toBe(channel);
         expect(textureChannelFromMtlKey('map_custom')).toBe('map_custom');
     });
 
-    test('bump and normal, ambient and occlusion pair as the same channel', () => {
-        expect(normalizeTextureChannel('Bump')).toBe(normalizeTextureChannel('Normal'));
-        expect(normalizeTextureChannel('Ambient')).toBe(normalizeTextureChannel('Occlusion'));
+    test('channel names compare without regard to case or padding', () => {
         expect(normalizeTextureChannel(' Diffuse ')).toBe('diffuse');
+        expect(normalizeTextureChannel('Bump')).not.toBe(normalizeTextureChannel('Normal'));
+    });
+
+    test('one file filling several channels pairs with the file that fills the same ones', async () => {
+        const current: ModelPlanFile[] = [file('lemur.tga', [slot('m', 'Ambient'), slot('m', 'Diffuse'), slot('m', 'Specular')]),
+            file('lemur_alpha.tga', [slot('m', 'Opacity')])];
+        const uploaded: ModelPlanFile[] = [file('new_alpha.png', [slot('m', 'opacity')]),
+            file('new.png', [slot('m', 'ambient'), slot('m', 'diffuse'), slot('m', 'specular')])];
+
+        expect(summarize(await planModelUpdate(current, uploaded, differentContent)))
+            .toEqual(['replaced: lemur_alpha.tga -> new_alpha.png', 'replaced: lemur.tga -> new.png']);
     });
 });
 
@@ -75,7 +88,7 @@ describe('planModelUpdate', () => {
 
     test('textures pair by channel alone when the material was renamed', async () => {
         const current: ModelPlanFile[] = [file('d.tif', [slot('old', 'Diffuse')]), file('n.tif', [slot('old', 'Normal')])];
-        const uploaded: ModelPlanFile[] = [file('n.png', [slot('new', 'bump')]), file('d.png', [slot('new', 'diffuse')])];
+        const uploaded: ModelPlanFile[] = [file('n.png', [slot('new', 'normal')]), file('d.png', [slot('new', 'diffuse')])];
 
         expect(summarize(await planModelUpdate(current, uploaded, differentContent)))
             .toEqual(['replaced: d.tif -> d.png', 'replaced: n.tif -> n.png']);

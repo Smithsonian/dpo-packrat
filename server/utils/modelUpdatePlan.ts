@@ -34,21 +34,17 @@ export interface ModelUpdateChange<C extends ModelPlanFile = ModelPlanFile, U ex
 const ROLE_ORDER: ModelFileRole[] = ['geometry', 'material', 'texture', 'other'];
 const KIND_ORDER: ModelUpdateChangeKind[] = ['replaced', 'updated', 'added', 'removed', 'unchanged'];
 
+// MTL texture statements and the channel each fills: ambient, diffuse and specular color (Ka, Kd, Ks),
+// specular highlight (Ns), alpha (d), and the physically based extensions (Pr, Pm, Ps, Ke, norm).
 const MTL_KEY_CHANNELS: ReadonlyMap<string, string> = new Map([
-    ['map_kd', 'diffuse'], ['map_ks', 'specular'], ['map_ka', 'occlusion'], ['map_ke', 'emissive'],
-    ['map_bump', 'normal'], ['bump', 'normal'], ['norm', 'normal'], ['map_kn', 'normal'],
-    ['map_ns', 'glossiness'], ['map_d', 'opacity'], ['disp', 'displacement'], ['map_disp', 'displacement'],
-    ['refl', 'reflection'], ['map_pm', 'metalness'], ['map_pr', 'roughness'], ['map_ao', 'occlusion'],
+    ['map_ka', 'ambient'], ['map_kd', 'diffuse'], ['map_ks', 'specular'], ['map_ns', 'glossiness'], ['map_d', 'opacity'],
+    ['map_pr', 'roughness'], ['map_pm', 'metalness'], ['map_ps', 'sheen'], ['map_ke', 'emissive'], ['norm', 'normal'],
+    ['map_bump', 'bump'], ['bump', 'bump'], ['disp', 'displacement'], ['refl', 'reflection'],
 ]);
 
-/** Channel names that mean the same thing for pairing: a bump map and a normal map, ambient and occlusion. */
+/** A channel name in the form used to compare the two sides of an update. */
 export function normalizeTextureChannel(channel: string): string {
-    const lower: string = channel.trim().toLowerCase();
-    switch (lower) {
-        case 'bump': return 'normal';
-        case 'ambient': return 'occlusion';
-        default: return lower;
-    }
+    return channel.trim().toLowerCase();
 }
 
 /** The channel an MTL texture statement (e.g. map_Kd) fills; the statement itself when it is not a known one. */
