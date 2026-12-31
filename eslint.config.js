@@ -65,13 +65,19 @@ module.exports = tseslint.config(
             '@typescript-eslint/no-inferrable-types': 'off',
             '@typescript-eslint/no-empty-function': 'off',
             '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
-            // Relaxed to match the pre-ESLint-9 config's effective ruleset (it allowed require()
-            // via no-var-requires:off and did not enable these). Adopting typescript-eslint v8's
-            // stricter rules (require→import, no-unused-expressions, no-empty-object-type) is a
-            // deliberate server-side code-quality pass scheduled after the toolchain updates.
+            // Client code still uses require(), expression statements and empty object types; the
+            // server and common packages enforce these rules (next block).
             '@typescript-eslint/no-require-imports': 'off',
             '@typescript-eslint/no-unused-expressions': 'off',
             '@typescript-eslint/no-empty-object-type': 'off',
+        },
+    },
+    {
+        files: ['server/**/*.ts', 'common/**/*.ts'],
+        rules: {
+            '@typescript-eslint/no-require-imports': 'error',
+            '@typescript-eslint/no-unused-expressions': 'error',
+            '@typescript-eslint/no-empty-object-type': 'error',
         },
     },
     {

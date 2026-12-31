@@ -4,8 +4,8 @@ import { NavigationFilter, MetadataFilter } from '../../../navigation/interface'
 import * as COMMON from '@dpo-packrat/common';
 import { expectLogErrors } from '../../logGate';
 
-// Hermetic coverage for the Solr-backed search path. The solr-client
-// Query builds offline; only Client.search() reaches the network, so mocking it
+// Hermetic coverage for the Solr-backed search path. The SolrQuery
+// builds offline; only SolrClient.search() reaches the network, so mocking it
 // exercises (a) the query the resolver constructs for each filter dimension, and
 // (b) the parsing of a Solr response into navigation/metadata entries — with no
 // live Solr. IndexSolr doc-shape is a follow-up (its full ObjectGraph walk needs
@@ -41,7 +41,7 @@ describe('NavigationSolr: nav query construction', () => {
     beforeEach(() => {
         nav = new NavigationSolr();
         captured = '';
-        jest.spyOn((nav as any)._solrClientPackrat._client, 'search').mockImplementation(async (SQ: any) => {
+        jest.spyOn((nav as any)._solrClientPackrat, 'search').mockImplementation(async (SQ: any) => {
             captured = SQ.build();
             return emptyResponse();
         });
@@ -113,7 +113,7 @@ describe('NavigationSolr: nav response parsing', () => {
     beforeEach(() => {
         nav = new NavigationSolr();
         response = emptyResponse();
-        searchSpy = jest.spyOn((nav as any)._solrClientPackrat._client, 'search').mockImplementation(async () => response);
+        searchSpy = jest.spyOn((nav as any)._solrClientPackrat, 'search').mockImplementation(async () => response);
     });
     afterEach(() => jest.restoreAllMocks());
 
@@ -165,7 +165,7 @@ describe('NavigationSolr: metadata query', () => {
         nav = new NavigationSolr();
         captured = '';
         response = emptyResponse();
-        jest.spyOn((nav as any)._solrClientMeta._client, 'search').mockImplementation(async (SQ: any) => {
+        jest.spyOn((nav as any)._solrClientMeta, 'search').mockImplementation(async (SQ: any) => {
             captured = SQ.build();
             return response;
         });

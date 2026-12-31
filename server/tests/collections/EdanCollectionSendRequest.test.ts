@@ -17,6 +17,7 @@ const mockFetch = jest.fn();
 beforeAll(() => {
     jest.resetModules();
     jest.doMock('node-fetch', () => ({ __esModule: true, default: mockFetch }));
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     EdanCollection = require('../../collections/impl').EdanCollection;
 });
 afterAll(() => { jest.dontMock('node-fetch'); });

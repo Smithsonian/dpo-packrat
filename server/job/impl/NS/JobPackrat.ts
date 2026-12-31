@@ -38,7 +38,7 @@ export abstract class JobPackrat implements JOB.IJob {
     // #region IJob interface
     name(): string          { throw new Error('JobPackrat.name() called but is only implemented in derived classes'); }
     configuration(): any    { throw new Error('JobPackrat.configuration() called but is only implemented in derived classes'); }
-    waitForCompletion(timeout: number): Promise<H.IOResults> { timeout; throw new Error('JobPackrat.waitForCompletion() called but is only implemented in derived classes'); }
+    waitForCompletion(_timeout: number): Promise<H.IOResults> { throw new Error('JobPackrat.waitForCompletion() called but is only implemented in derived classes'); }
     async initialize(): Promise<H.IOResults> { throw new Error('JobPackrat.initialize() called but is only implemented in derived classes'); }
 
     async executeJob(fireDate: Date): Promise<H.IOResults> {

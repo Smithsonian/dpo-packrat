@@ -16,7 +16,7 @@ import { RateManager, RateManagerConfig, RateManagerResult, RateManagerMetrics }
 // declaring this empty for branding/clarity since it is used
 // for instances that are not related to the RateManager
  
-export interface SlackResult extends RateManagerResult {}
+export type SlackResult = RateManagerResult;
 
 interface SlackEntry {
     type: NotifyType,

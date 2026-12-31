@@ -62,9 +62,8 @@ import { expressMiddleware } from '@as-integrations/express4';
 import cookieParser from 'cookie-parser';
 import { v2 as webdav } from 'webdav-server';
 import graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.js';
-import * as path from 'path';
 
-require('json-bigint-patch'); // patch JSON.stringify's handling of BigInt
+import 'json-bigint-patch'; // patch JSON.stringify's handling of BigInt
 
 const monitorCPU: boolean = true;
 const monitorMem: boolean = true;
@@ -219,12 +218,14 @@ export class HttpServer {
         this.app.use(HttpServer.bodyProcessorExclusions, express.urlencoded({ extended: true, limit: '100MB' }) as RequestHandler);
 
         // DEBUG: inside apolloServer setup
-        debugRequests && this.app.use(HttpServer.logRequest);
-        debugRequests && this.app.use((req, _res, next) => {
-            req.on('close', () => RK.logDebug(RK.LogSection.eHTTP,'request CLOSED',undefined,H.Helpers.cleanExpressRequest(req,false,true),'HttpServer'));
-            req.on('aborted', () => RK.logDebug(RK.LogSection.eHTTP,'request ABORTED',undefined,H.Helpers.cleanExpressRequest(req,false,true),'HttpServer'));
-            next();
-        });
+        if (debugRequests) {
+            this.app.use(HttpServer.logRequest);
+            this.app.use((req, _res, next) => {
+                req.on('close', () => RK.logDebug(RK.LogSection.eHTTP,'request CLOSED',undefined,H.Helpers.cleanExpressRequest(req,false,true),'HttpServer'));
+                req.on('aborted', () => RK.logDebug(RK.LogSection.eHTTP,'request ABORTED',undefined,H.Helpers.cleanExpressRequest(req,false,true),'HttpServer'));
+                next();
+            });
+        }
 
         // get our cookie and auth system rolling. We do this here so we can extract
         // our user information (if present) and have it for creating the LocalStore.
@@ -256,12 +257,14 @@ export class HttpServer {
         // graphqlUploadExpress processes multipart ingest uploads; non-multipart JSON bodies
         // are already parsed by the global express.json above (pre-ASL), so no body parser is
         // added to this chain. expressMiddleware supplies the request-time context.
+        // Each incoming file is buffered to a temporary file in os.tmpdir() (the container's
+        // /tmp, i.e. the Docker data-root volume) while the resolver streams it into staging;
+        // the temporary file is removed when the response closes. Size those volumes for the
+        // largest concurrent uploads.
         this.app.use('/graphql',
             graphqlUploadExpress({
                 maxFileSize: 256 * 1024 * 1024 * 1024, // 256 Gb
                 maxFiles: 10,
-                tmpdir: path.join(Config.storage.rootStaging,'tmp'),
-                debug: true,
             }),
             expressMiddleware(this.apolloServer, { context: apolloContext }),
         );

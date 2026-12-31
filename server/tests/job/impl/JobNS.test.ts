@@ -462,7 +462,7 @@ function testWorkflow(testCase: string, eWorkflowType: COMMON.eVocabularyID, eJo
     });
 }
 
-async function recordWorkflow(workflow: WF.IWorkflow, eWorkflowType: COMMON.eVocabularyID, testCase: string): Promise<void> {
+async function recordWorkflow(workflow: WF.IWorkflow, _eWorkflowType: COMMON.eVocabularyID, testCase: string): Promise<void> {
     const WC: DBAPI.WorkflowConstellation | null = await workflow.workflowConstellation();
     expect(WC).toBeTruthy();
     if (!WC)
@@ -493,7 +493,6 @@ async function recordWorkflow(workflow: WF.IWorkflow, eWorkflowType: COMMON.eVoc
         JobDataMap.set(dbJobRun.idJobRun, new JobData(dbJobRun, eJobType, testCase));
     }
 
-    eWorkflowType;
     WorkflowMap.set(testCase, workflow);
 }
 

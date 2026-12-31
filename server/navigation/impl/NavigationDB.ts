@@ -123,8 +123,8 @@ export class NavigationDB implements NAV.INavigation {
         return entries;
     }
 
-    private static async computeChildrenForUnitOrProject(filter: NAV.NavigationFilter, oID: DBAPI.ObjectIDAndType, OG: DBAPI.ObjectGraph, entries: NAV.NavigationResultEntry[]): Promise<void> {
-        filter; oID; /* istanbul ignore else */
+    private static async computeChildrenForUnitOrProject(filter: NAV.NavigationFilter, _oID: DBAPI.ObjectIDAndType, OG: DBAPI.ObjectGraph, entries: NAV.NavigationResultEntry[]): Promise<void> {
+        /* istanbul ignore else */
         if (OG.subject) {
             for (const subject of OG.subject) {
                 const oIDSubject: ObjectIDAndType = { idObject: subject.idSubject, eObjectType: COMMON.eSystemObjectType.eSubject };
@@ -227,7 +227,6 @@ export class NavigationDB implements NAV.INavigation {
 
     /* #region Subjects */
     private static async computeChildrenForSubject(filter: NAV.NavigationFilter, oID: DBAPI.ObjectIDAndType, OG: DBAPI.ObjectGraph, entries: NAV.NavigationResultEntry[]): Promise<void> {
-        filter; oID;
         const subject: DBAPI.Subject | null = (OG.subject) ? OG.subject[0] : /* istanbul ignore next */ await DBAPI.Subject.fetch(oID.idObject); /* istanbul ignore if */
         if (!subject) {
             RK.logError(RK.LogSection.eNAV,'compute children for subject failed','unable to fetch subject information',{ ...oID },'Navigation.DB');
@@ -281,7 +280,6 @@ export class NavigationDB implements NAV.INavigation {
 
     /* #region Items */
     private static async computeChildrenForItem(filter: NAV.NavigationFilter, oID: DBAPI.ObjectIDAndType, OG: DBAPI.ObjectGraph, entries: NAV.NavigationResultEntry[]): Promise<void> {
-        filter; oID;
         const item: DBAPI.Item | null = (OG.item) ? OG.item[0] : /* istanbul ignore next */ await DBAPI.Item.fetch(oID.idObject); /* istanbul ignore if */
         if (!item) {
             RK.logError(RK.LogSection.eNAV,'compute children for item failed','unable to fetch item information for object',{ ...oID },'Navigation.DB');

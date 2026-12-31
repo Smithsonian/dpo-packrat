@@ -26,6 +26,14 @@ interface ApolloFile {
     createReadStream: (options?: StreamOptions) => ReadStream;
 }
 
+/** Placeholder for an upload whose file part never arrived; it has no name and no readable content. */
+const UNRECEIVED_FILE: ApolloFile = {
+    filename: '',
+    mimetype: '',
+    encoding: '',
+    createReadStream: () => { throw new Error('no file received in the upload request'); },
+};
+
 export default async function uploadAsset(_: Parent, args: MutationUploadAssetArgs, context: Context): Promise<UploadAssetResult> {
     // Authorization: check access to the attachment target SystemObject (fail-closed)
     const ctx = Authorization.getContext();
@@ -40,16 +48,30 @@ export default async function uploadAsset(_: Parent, args: MutationUploadAssetAr
     const { user } = context;
 
     // using GraphQL and graphql-upload middleware the client sends a multi-part/form upload (stream)
-    // this stream is written to a temporary location on disk by the middleware. args.file returns a
-    // Promise that resolves to the files metadata and a routine to get a ReadStream to the temporary file
+    // this stream is written to a temporary file (os.tmpdir()) by the middleware as it arrives. args.file
+    // returns a Promise that resolves to the file's metadata and a routine to get a ReadStream to that
+    // temporary file. The Promise rejects if the request fails before the file part arrives (malformed
+    // multipart data, client disconnect), which is reported as a failed upload below.
     //
-    // NOTE: getting the ReadStream does NOT mean the file has been fully written to disk yet. For very
-    // large files this can fall out of sync causing dropped connections/streams. It is especially sensitive
-    // to concurrent large uploads and disk, memory, or network I/O bottlenecks.
-    process.env.DEBUG = 'graphql-upload*';
+    // NOTE: getting the ReadStream does NOT mean the file has been fully written to disk yet. The ReadStream
+    // follows the temporary file as it grows and ends when the upload completes; a client disconnect or a
+    // size-limit breach mid-transfer surfaces as an 'error' event on that stream.
     const memoryBefore = process.memoryUsage();
     RK.logDebug(RK.LogSection.eGQL,'PRE wait file',undefined,{ type: args.type, idAsset: args.idAsset, idSOAttachment: args.idSOAttachment },'GraphQL.Upload.Asset');
-    const apolloFile: ApolloFile = await args.file;
+    let apolloFile: ApolloFile;
+    try {
+        const received: ApolloFile | null | undefined = await args.file;
+        if (!received)
+            throw new Error('no file received in the upload request');
+        apolloFile = { ...received, filename: H.Helpers.decodeMultipartFilename(received.filename) };
+    } catch (error) {
+        const message: string = H.Helpers.getErrorString(error);
+        RK.logError(RK.LogSection.eGQL,'upload stream failed',message,{ type: args.type, idAsset: args.idAsset, idSOAttachment: args.idSOAttachment },'GraphQL.Upload.Asset');
+        const failedWorker: UploadAssetWorker = new UploadAssetWorker(user, UNRECEIVED_FILE, args.idAsset, args.type, args.idSOAttachment);
+        const failedResult: UploadAssetResult = await failedWorker.recordFailure(`Upload stream failed: ${message}`);
+        RK.profileEnd(profileKey);
+        return failedResult;
+    }
     RK.logDebug(RK.LogSection.eGQL,'POST wait file',undefined,{ fileName: apolloFile.filename },'GraphQL.Upload.Asset');
     const uploadAssetWorker: UploadAssetWorker = new UploadAssetWorker(user, apolloFile, args.idAsset, args.type, args.idSOAttachment);
     const workerResult = await uploadAssetWorker.upload();
@@ -85,8 +107,17 @@ class UploadAssetWorker extends ResolverBase {
 
         // entry point for file upload requests coming from the client
         this.LS = await ASL.getOrCreateStore();
-        const UAR: UploadAssetResult = await this.uploadWorker();
+        return await this.finalize(await this.uploadWorker());
+    }
 
+    /** Records an upload that failed before its file could be read (no file part received), so it is
+     *  captured in a WorkflowReport and the user is notified the same way as any other failed upload. */
+    async recordFailure(error: string): Promise<UploadAssetResult> {
+        this.LS = await ASL.getOrCreateStore();
+        return await this.finalize({ status: UploadStatus.Failed, error });
+    }
+
+    private async finalize(UAR: UploadAssetResult): Promise<UploadAssetResult> {
         const success: boolean = (UAR.status === UploadStatus.Complete);
 
         // If upload failed before workflow was created (e.g. stream timeout/disconnect),

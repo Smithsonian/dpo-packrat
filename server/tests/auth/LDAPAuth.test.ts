@@ -44,6 +44,7 @@ function buildFakeClient(opts: FakeOpts): any {
 function loadLDAPAuth(client: any): any {
     jest.resetModules();
     jest.doMock('ldapjs', () => ({ __esModule: true, createClient: () => client }));
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('../../auth/impl/LDAPAuth').default;
 }
 

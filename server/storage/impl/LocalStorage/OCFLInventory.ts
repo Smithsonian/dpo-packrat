@@ -374,8 +374,7 @@ export class OCFLInventory implements OCFLInventoryType {
         this.versions.addContentToState(this.head, logicalPath, hash);
     }
 
-    removeContent(contentPath: string, logicalPath: string, hash: string): boolean {
-        contentPath;
+    removeContent(_contentPath: string, logicalPath: string, hash: string): boolean {
         // content must remain in the manifest for older versions!
         // if (!this.manifest.removeContent(contentPath, hash))
         //     return false;

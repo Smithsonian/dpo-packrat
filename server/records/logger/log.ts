@@ -5,6 +5,7 @@
  * - add support for function/method profiling using NPM inspector
  */
 import * as path from 'path';
+import { EventEmitter } from 'events';
 import { createLogger, format, transports, addColors } from 'winston';
 // console.log('Winston version:', require('winston/package.json').version);
 import { RateManager, RateManagerConfig, RateManagerMetrics, RateManagerResult } from '../utils/rateManager';
@@ -13,9 +14,7 @@ import { ENVIRONMENT_TYPE } from '../../config';
 import { LogLevel, LogSection } from './logTypes';
 
 // adjust our default event hanlder to support higher throughput. (default is 10)
-require('events').EventEmitter.defaultMaxListeners = 50;
-// import { EventEmitter } from 'events';
-// EventEmitter.defaultMaxListeners = 50;
+EventEmitter.defaultMaxListeners = 50;
 
 // Simulate __dirname in ES module scope. Needed when running outside of Packrat
 // import { fileURLToPath } from 'url';
@@ -73,7 +72,7 @@ interface ProfileRequest {
 // declaring this empty for branding/clarity since it is used
 // for instances that are not related to the RateManager
  
-interface LoggerResult extends RateManagerResult {}
+type LoggerResult = RateManagerResult;
 
 //#endregion
 
@@ -319,7 +318,8 @@ export class Logger {
         }
 
         // cleanup our timer for date changes
-        (Logger.transportMonitor) && clearTimeout(Logger.transportMonitor);
+        if (Logger.transportMonitor)
+            clearTimeout(Logger.transportMonitor);
 
         Logger.state = LoggerState.OFFLINE;
     }

@@ -117,7 +117,7 @@ async function makeTiffSlice(sliceIndex: number): Promise<Buffer> {
     const raw: Buffer = Buffer.alloc(SLICE_WIDTH * SLICE_HEIGHT, intensity);
     return await sharp(raw, {
         raw: { width: SLICE_WIDTH, height: SLICE_HEIGHT, channels: 1 },
-    }).tiff({ bitdepth: SLICE_BIT_DEPTH }).toBuffer();
+    }).tiff().toBuffer();   // 8-bit single-channel input encodes as 8-bit grayscale (SLICE_BIT_DEPTH)
 }
 
 function pad(n: number, width: number): string {

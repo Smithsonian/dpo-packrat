@@ -10,6 +10,8 @@ import { RecordKeeper as RK } from '../../../records/recordKeeper';
 import { Config } from '../../../config';
 
 import * as NS from 'node-schedule';
+import * as inspector from 'inspector';
+import * as fs from 'fs';
 
 export enum eSolrIndexPhase { eIdle = 0, eDeleting = 1, eObjects = 2, eMetadata = 3, eCompleted = 4, eError = 5 }
 
@@ -218,8 +220,6 @@ export class IndexSolr implements NAV.IIndexer {
         RK.profile(profilerKey,RK.LogSection.eNAV,'full index profiled',undefined,'Navigation.Solr.Index');
         RK.logInfo(RK.LogSection.eNAV,'full index profiled start',undefined,{},'Navigation.Solr.Index');
         return new Promise<boolean>((resolve) => {
-            const inspector = require('inspector');
-            const fs = require('fs');
             const session = new inspector.Session();
             session.connect();
 

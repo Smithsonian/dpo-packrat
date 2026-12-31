@@ -14,7 +14,7 @@ import { Readable, Writable } from 'stream';
 import { Request } from 'express';
 import { computeGQLQuery } from '../graphql';
 
-require('json-bigint-patch'); // patch JSON.stringify's handling of BigInt
+import 'json-bigint-patch'; // patch JSON.stringify's handling of BigInt
 
 export type IOResults = {
     success: boolean;
@@ -125,6 +125,26 @@ export class Helpers {
             .replace(/\uFF0E/g, '.').replace(/\uFF0C/g, ',')
             // Fullwidth underscore → ASCII
             .replace(/\uFF3F/g, '_');
+    }
+
+    /** Restores a multipart upload filename to its UTF-8 form.
+     *  Browsers send the filename parameter as raw UTF-8 bytes, and the multipart parser (busboy)
+     *  surfaces header parameters without a declared charset as one character per byte (latin1).
+     *  The bytes are re-read as UTF-8 only when the value is entirely in the latin1 range, contains
+     *  at least one non-ASCII byte, and is valid UTF-8; anything else is returned unchanged, so
+     *  already-decoded names (including RFC 5987 `filename*` values) pass through as-is. */
+    static decodeMultipartFilename(filename: string): string {
+        if (!filename)
+            return filename;
+        const hasHighLatin1: boolean = /[\x80-\xFF]/.test(filename);
+        const beyondLatin1: boolean = /[^\x00-\xFF]/.test(filename);
+        if (!hasHighLatin1 || beyondLatin1)
+            return filename;
+        try {
+            return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(filename, 'latin1'));
+        } catch {
+            return filename;
+        }
     }
 
     /** Returns true if the string contains characters outside the ASCII printable range (0x20-0x7E) */
@@ -641,8 +661,7 @@ export class Helpers {
     }
 
     /** Stringifies Maps, Sets, streams (sort of); BigInts are handled by json-bigint-patch */
-    static saferStringify(key: any, value: any): any {
-        key;
+    static saferStringify(_key: any, value: any): any {
         if (value == null)
             return value;
         // if (typeof value === 'bigint')

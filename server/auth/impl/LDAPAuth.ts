@@ -184,9 +184,8 @@ class LDAPAuth implements IAuth {
                     resolve({ success: false, error: H.Helpers.getErrorString(err), DN: null });
                 });
 
-                res.on('end', (result: any) => {
+                res.on('end', (_result: any) => {
                     if (!searchComplete) {
-                        result;
                         const error: string = 'unable to locate user'; // ${email}`;
                         // RK.logError(RK.LogSection.eAUTH,'user search failed','cannot locate user end',email,'Auth.LDAP');
                         resolve({ success: false, error, DN: null });
@@ -204,7 +203,6 @@ class LDAPAuth implements IAuth {
         return new Promise<VerifyUserResult>(function(resolve) {
             client.bind(DN, password, (err: any): void => {
                 if (err) {
-                    err;
                     // const error: string = `invalid password for ${email}`;
                     // RK.logError(RK.LogSection.eAUTH,'LDAP bind user failed','invalid password',email,'Auth.LDAP');
                     resolve({ success: false, error: 'invalid password' });
