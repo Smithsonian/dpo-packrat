@@ -1,7 +1,7 @@
 import JSZip, * as JSZ from 'jszip';
 import * as H from './helpers';
 import { RecordKeeper as RK } from '../records/recordKeeper';
-import { IZip, zipFilterResults } from './IZip';
+import { IZip, isZipDebrisEntry, zipFilterResults } from './IZip';
 
 /**
  * This ZIP implementation uses JSZip and reads everything into memory before unzipping.
@@ -74,10 +74,7 @@ export class ZipStream implements IZip {
     }
 
     protected extractEntry(entry: string): void {
-        /* istanbul ignore next */
-        if (entry.toUpperCase().startsWith('__MACOSX')) // ignore wacky MAC OSX resource folder stuffed into zips created on that platform
-            return; /* istanbul ignore next */
-        if (entry.toUpperCase().endsWith('/.DS_STORE')) // ignore wacky MAC OSX resource file stuffed into zips created on that platform
+        if (isZipDebrisEntry(entry))
             return;
         this._entries.add(entry);
 

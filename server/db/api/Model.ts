@@ -215,6 +215,12 @@ export class Model extends DBC.DBObject<ModelBase> implements ModelBase, SystemO
         }
     }
 
+    /** True when this model's purpose is Master. The purpose's vocabulary id is assigned at seed time, so it is resolved at runtime. */
+    async isMaster(): Promise<boolean> {
+        const masterVocab = await VocabularyCache.vocabularyByEnum(COMMON.eVocabularyID.eModelPurposeMaster);
+        return !!masterVocab && this.idVPurpose === masterVocab.idVocabulary;
+    }
+
     static async fetchMasterFromScene(idScene: number): Promise<Model[] | null> {
         // get the active master Model(s) associated with a given Scene. Retired masters are excluded:
         // Packrat retires rather than deletes, so only active objects count — a scene with one active plus

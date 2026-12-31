@@ -3,7 +3,7 @@ import * as path from 'path';
 import StreamZip from 'node-stream-zip';
 import * as H from './helpers';
 import { RecordKeeper as RK } from '../records/recordKeeper';
-import { IZip, zipFilterResults } from './IZip';
+import { IZip, isZipDebrisEntry, zipFilterResults } from './IZip';
 
 // node-stream-zip can only decompress Stored (0) and Deflate (8). Anything else (Deflate64=9, BZIP2=12,
 // LZMA=14, …) reads fine in the central directory but throws on extraction, which otherwise surfaces deep
@@ -54,10 +54,8 @@ export class ZipFile implements IZip {
                         if (this._zip) {
                             this.clearState();
                             let unsupported: { entry: string; method: number } | null = null;
-                            for (const entry of Object.values(this._zip.entries())) { /* istanbul ignore next */
-                                if (entry.name.toUpperCase().startsWith('__MACOSX')) // ignore wacky MAC OSX resource folder stuffed into zips created on that platform
-                                    continue; /* istanbul ignore next */
-                                if (entry.name.toUpperCase().endsWith('/.DS_STORE')) // ignore wacky MAC OSX resource file stuffed into zips created on that platform
+                            for (const entry of Object.values(this._zip.entries())) {
+                                if (isZipDebrisEntry(entry.name))
                                     continue;
                                 this._entries.push(entry.name);
                                 if (entry.isDirectory)
