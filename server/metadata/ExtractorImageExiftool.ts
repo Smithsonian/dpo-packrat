@@ -6,7 +6,7 @@ import { RecordKeeper as RK } from '../records/recordKeeper';
 import path from 'path';
 import { ExifTool, Tags } from 'exiftool-vendored';
 import tmp from 'tmp-promise';
-import { imageSize } from 'image-size';
+import { readImageDimensions } from '../utils/imageDimensions';
 
 const exiftoolRetryLimit: number = 3;
 
@@ -49,11 +49,14 @@ export class ExtractorImageExiftool implements IExtractor  {
                 for (const [name, valueU] of Object.entries(extractions)) {
                     switch (name) { // skip attributes that are not themselves tags:
                         case 'errors':
+                        case 'warnings':
                         case 'Error':
                         case 'Warning':
                         case 'SourceFile':
                         case 'tz':
                         case 'tzSource':
+                        case 'zone':
+                        case 'zoneSource':
                             continue;
                     }
 
@@ -74,10 +77,10 @@ export class ExtractorImageExiftool implements IExtractor  {
                     metadata.set(name, value);
                 }
 
-                // If our exif/iptc/jfif info does not contain height & width, calculate that directly using image-size:
+                // If our exif/iptc/jfif info does not contain height & width, read them from the image header:
                 /* istanbul ignore next */
                 if (!metadata.has('ImageHeight') || !metadata.has('ImageWidth')) {
-                    const dimensions = imageSize(fileNameToParse);
+                    const dimensions = await readImageDimensions(fileNameToParse);
                     if (dimensions.height)
                         metadata.set('ImageHeight', dimensions.height.toString());
                     if (dimensions.width)

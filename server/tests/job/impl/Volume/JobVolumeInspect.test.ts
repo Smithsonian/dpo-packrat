@@ -15,6 +15,8 @@ import { PcrSidecarParser } from '../../../../job/impl/Volume/sidecar/pcr';
 import { parseSidecars } from '../../../../job/impl/Volume/sidecar';
 import { DicomInspector } from '../../../../job/impl/Volume/dicom/DicomInspector';
 import { makeDicomInstance } from '../../../fixtures/volume/generate';
+import JSZip from 'jszip';
+import sharp from 'sharp';
 
 const FIXTURE_DIR: string = path.resolve(__dirname, '../../../fixtures/volume');
 
@@ -128,6 +130,39 @@ describe('JobVolumeInspect — TIFF stack', () => {
         expect(md.scanSheetPaths).toEqual([]);
         expect(md.scanLogPaths).toEqual([]);
         expect(md.vendorSidecarPaths).toEqual([]);
+    });
+});
+
+describe('JobVolumeInspect — PNG / JPEG stacks', () => {
+    // Slices are built on the fly: a 24x12 PNG stack and a 20x10 JPEG stack, read through the
+    // header-only image dimension reader.
+    async function makeStackZip(name: string, ext: 'png' | 'jpg', width: number, height: number, count: number): Promise<string> {
+        const zip: JSZip = new JSZip();
+        for (let i = 0; i < count; i++) {
+            const slice = sharp({ create: { width, height, channels: 3, background: { r: 40 * i, g: 40 * i, b: 40 * i } } });
+            zip.file(`stack/slice_${String(i).padStart(3, '0')}.${ext}`, await (ext === 'png' ? slice.png() : slice.jpeg()).toBuffer());
+        }
+        const zipPath: string = path.join(tempStaging, name);
+        await fs.writeFile(zipPath, await zip.generateAsync({ type: 'nodebuffer' }));
+        return zipPath;
+    }
+
+    test('PNG stack ZIP reports image-stack dimensions from slice headers', async () => {
+        const md: VolumeExtractedMetadata = await inspectVolumeZip(await makeStackZip('volume-test-png.zip', 'png', 24, 12, 3), tempStaging);
+        expect(md.contentType).toBe('IMAGE_STACK');
+        expect(md.sliceCount).toBe(3);
+        expect(md.dimensionsX).toBe(24);
+        expect(md.dimensionsY).toBe(12);
+        expect(md.dimensionsZ).toBe(3);
+    });
+
+    test('JPEG stack ZIP reports image-stack dimensions from slice headers', async () => {
+        const md: VolumeExtractedMetadata = await inspectVolumeZip(await makeStackZip('volume-test-jpg.zip', 'jpg', 20, 10, 2), tempStaging);
+        expect(md.contentType).toBe('IMAGE_STACK');
+        expect(md.sliceCount).toBe(2);
+        expect(md.dimensionsX).toBe(20);
+        expect(md.dimensionsY).toBe(10);
+        expect(md.dimensionsZ).toBe(2);
     });
 });
 
