@@ -35,8 +35,7 @@ installAssertionCounter();
 // Reset .actor each time too: withActor() mutates the existing LS's actor in
 // place, so the previous test's actor would otherwise leak forward.
 //
-// Use a fixed correlation id rather than uuidv4() — uuid's crypto.randomBytes
-// call lingers as an open handle that Jest flags on exit.
+// Use a fixed correlation id so every test log line carries the same, recognizable value.
 const testLS = new LocalStore(true, null);
 testLS.correlationId = 'jest-test-correlation';
 

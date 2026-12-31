@@ -3,7 +3,7 @@
  * stash the result on LocalStore.actor. Downstream code should never re-resolve.
  */
 import type { Request } from 'express';
-import { v4 as uuidv4 } from 'uuid';
+import * as H from '../utils/helpers';
 import { Actor, Subsystem } from './Actor';
 import { ASL, LocalStore } from '../utils/localStore';
 
@@ -51,6 +51,6 @@ export async function withActor<T>(actor: Actor, fn: () => Promise<T>): Promise<
     }
     const LS = new LocalStore(true, actor.kind === 'impersonation' ? actor.onBehalfOfIdUser : null);
     LS.actor = actor;
-    LS.correlationId = uuidv4();
+    LS.correlationId = H.Helpers.generateGUID();
     return ASL.run(LS, fn);
 }

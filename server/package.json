@@ -111,7 +111,6 @@
     "three": "0.144.0",
     "tmp-promise": "3.0.3",
     "ts-node": "^10.9.1",
-    "uuid": "9.0.1",
     "webdav": "4.11.0",
     "webdav-server": "git+https://github.com/Smithsonian/npm-WebDAV-Server.git#0b04441",
     "winston": "3.8.2"
