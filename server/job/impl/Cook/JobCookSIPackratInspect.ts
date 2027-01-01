@@ -778,7 +778,7 @@ export class JobCookSIPackratInspect extends JobCook<JobCookSIPackratInspectPara
 
         if (!assetVersion.FileName || path.extname(assetVersion.FileName).toLowerCase() !== '.zip') {
             // LOG.info(`JobCookSIPackratInspect.testForZipOrStream processing non-zip file ${RSR.fileName}`, LOG.LS.eJOB);
-            RK.logWarning(RK.LogSection.eJOB,'test for zip failed','processing non-zip file',{ fileName: assetVersion.FileName, idAssetVersions: this._idAssetVersions, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun },'Job.PackratInspect');
+            RK.logDebug(RK.LogSection.eJOB,'test for zip','processing non-zip file',{ fileName: assetVersion.FileName, idAssetVersions: this._idAssetVersions, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun },'Job.PackratInspect');
             return false;
         }
 

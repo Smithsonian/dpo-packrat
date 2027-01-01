@@ -6,7 +6,6 @@ import GraphQLApi from './api';
 import schema from './schema';
 import { isAuthenticated } from '../http/auth';
 import * as COMMON from '@dpo-packrat/common';
-import * as H from '../utils/helpers';
 import { RecordKeeper as RK } from '../records/recordKeeper';
 
 // Query fields answered without a login (the client loads these before the user signs in).
@@ -66,6 +65,13 @@ export const apolloContext = async ({ req }: { req: Request }): Promise<PackratC
 const ApolloServerOptions: ApolloServerOptionsType<PackratContext> = {
     schema,
     formatError: (formattedError: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
+        // A refused request without a signed-in session is routine (an expired session, or every
+        // session after a server restart); it is a warning, not a server failure.
+        if (formattedError.extensions?.code === 'UNAUTHENTICATED') {
+            RK.logWarning(RK.LogSection.eGQL,'request refused','not signed in',{ reason: formattedError.message },'GraphQL.Apollo.ServerOptions');
+            return formattedError;
+        }
+
         // Apollo 4+ no longer carries the thrown exception in extensions; the raw error is the
         // second argument. Pull the original error's stack for the log (carried in data).
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -74,7 +80,7 @@ const ApolloServerOptions: ApolloServerOptionsType<PackratContext> = {
         const stack = origError?.stack || (error as any)?.stack || '(no stack)';
         // A failed GraphQL operation is an error per our log levels; log it once
         // (stack carried in data) rather than as two separate lines.
-        RK.logError(RK.LogSection.eGQL,'Apollo server failed',`format error: ${H.Helpers.getErrorString(formattedError)}`,{ stack },'GraphQL.Apollo.ServerOptions');
+        RK.logError(RK.LogSection.eGQL,'Apollo server failed',`format error: ${formattedError.message}`,{ stack },'GraphQL.Apollo.ServerOptions');
         return formattedError;
     },
 };

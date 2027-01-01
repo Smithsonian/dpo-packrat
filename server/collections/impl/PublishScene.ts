@@ -113,11 +113,18 @@ export class PublishScene {
         }
         RK.logInfo(RK.LogSection.eCOLL,'publish sucess','3D package published to EDAN',{ status: edanRecord.status, publicSearch: edanRecord.publicSearch, resources: this.edan3DResourceList?.length ?? 0, path: this.sharedName },'Publish.Scene');
 
+        // the package exists but its visibility is unchanged: stop here, before anything is made
+        // visible or recorded as published, if EDAN could not resolve the subject. Hiding a scene
+        // (not published / internal) is always allowed, so the title only gates visible states.
+        const becomesVisible: boolean = ePublishedStateIntended === COMMON.ePublishedState.ePublished
+            || ePublishedStateIntended === COMMON.ePublishedState.eAPIOnly;
+        const createdTitleError: H.IOResults | null = becomesVisible ? this.checkPublishedTitle(edanRecord, false) : null;
+        if (createdTitleError)
+            return createdTitleError;
+
         // figure out our license information BEFORE staging downloads
         // this determines whether we should stage downloads to the hot folder
         const LR: DBAPI.LicenseResolver | undefined = await CACHE.LicenseCache.getLicenseResolver(this.idSystemObject);
-        if (!await this.updatePublishedState(LR, ePublishedStateIntended))
-            return { success: false, error: 'Could not update the scene\'s published state on EDAN' };
         const media_usage: COL.EdanLicenseInfo = EdanCollection.computeLicenseInfo(LR?.License?.Name); // eslint-disable-line camelcase
 
         // figure out our flags for the package so we have the correct visibility within EDAN
@@ -165,26 +172,38 @@ export class PublishScene {
             }
         }
 
-        // validate the title EDAN actually returned (its getTitleFromDocument output). A title with an
-        // empty subject (leading ":") or a blank title means EDAN could not resolve the subject's EDAN
-        // record. The scene stays published — the title can be corrected directly in EDAN, or by fixing
-        // the subject's EDAN record / EDAN Record ID and republishing — but it is flagged so it is not
-        // missed. This is the authoritative check: it reads EDAN's own output over the publishing API.
-        const publishedTitle: string = (edanRecord.title ?? '').trim();
-        if (!publishedTitle || publishedTitle.startsWith(':')) {
-            // Local/dev EDAN cannot resolve the subject's EDAN record, so the title always comes back
-            // malformed. When explicitly allowed, downgrade to a warning so publishing to EDAN dev can
-            // still be exercised end-to-end; production keeps the strict check.
-            if (Config.features.edanAllowUnresolvedSubject) {
-                RK.logWarning(RK.LogSection.eCOLL,'publish','EDAN returned a malformed title (unresolved subject); allowed by config, publish continues',{ publishedTitle, UUID: this.scene.EdanUUID, idSubject: this.subject.idSubject },'Publish.Scene');
-            } else {
-                RK.logError(RK.LogSection.eCOLL,'publish','EDAN returned a malformed title; the subject EDAN record was likely not resolved',{ publishedTitle, UUID: this.scene.EdanUUID, idSubject: this.subject.idSubject },'Publish.Scene');
-                return { success: false, error: 'EDAN record for the subject could not be resolved' };
-            }
-        }
+        const updatedTitleError: H.IOResults | null = becomesVisible ? this.checkPublishedTitle(edanRecord, true) : null;
+        if (updatedTitleError)
+            return updatedTitleError;
 
-        RK.logInfo(RK.LogSection.eCOLL,'publish EDAN package success',undefined,{ UUID: this.scene.EdanUUID, status: COMMON.ePublishedState[status], publicSearch, downloads, haveDownloads, publishedTitle },'Publish.Scene');
+        // record the published state only once every EDAN step has succeeded, so a failed publish
+        // leaves the scene's state as it was
+        if (!await this.updatePublishedState(LR, ePublishedStateIntended))
+            return { success: false, error: 'Could not update the scene\'s published state' };
+
+        RK.logInfo(RK.LogSection.eCOLL,'publish EDAN package success',undefined,{ UUID: this.scene.EdanUUID, status: COMMON.ePublishedState[status], publicSearch, downloads, haveDownloads, publishedTitle: (edanRecord.title ?? '').trim() },'Publish.Scene');
         return { success: true };
+    }
+
+    /** Validates the title EDAN returned (its getTitleFromDocument output); this is the authoritative
+     *  check because it reads EDAN's own output over the publishing API. A blank title, or one with an
+     *  empty subject (leading ":"), means EDAN could not resolve the subject's EDAN record. Returns the
+     *  failure to report, or null to continue. EDAN dev cannot resolve subject records, so when
+     *  explicitly allowed by config the failure becomes a warning (logged once, when `warnWhenAllowed`)
+     *  and publishing continues; production keeps the strict check. */
+    private checkPublishedTitle(edanRecord: COL.EdanRecord, warnWhenAllowed: boolean): H.IOResults | null {
+        const publishedTitle: string = (edanRecord.title ?? '').trim();
+        if (publishedTitle && !publishedTitle.startsWith(':'))
+            return null;
+
+        const data = { publishedTitle, UUID: this.scene?.EdanUUID, idSubject: this.subject?.idSubject };
+        if (Config.features.edanAllowUnresolvedSubject) {
+            if (warnWhenAllowed)
+                RK.logWarning(RK.LogSection.eCOLL,'publish','EDAN returned a malformed title (unresolved subject); allowed by config, publish continues',data,'Publish.Scene');
+            return null;
+        }
+        RK.logError(RK.LogSection.eCOLL,'publish','EDAN returned a malformed title; the subject EDAN record was likely not resolved',data,'Publish.Scene');
+        return { success: false, error: 'EDAN record for the subject could not be resolved' };
     }
 
     static async extractSceneMetadata(idSystemObject: number, idUser: number | null): Promise<H.IOResults> {

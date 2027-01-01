@@ -665,7 +665,11 @@ export class WorkflowEngine implements WF.IWorkflowEngine {
                     if (!CMIR) { // lookup model info, if we haven't already
                         CMIR = await this.computeModelInfo(oID.idObject, asset.idSystemObject);
                         if (CMIR.exitEarly || CMIR.assetVersionGeometry === undefined) {
-                            RK.logWarning(RK.LogSection.eWF,'ingest object event','skipping model',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
+                            // an early exit is either a non-master model (expected) or already logged as an error
+                            if (CMIR.exitEarly)
+                                RK.logDebug(RK.LogSection.eWF,'ingest object event','skipping model',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
+                            else
+                                RK.logWarning(RK.LogSection.eWF,'ingest object event','skipping model without geometry',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
                             CMIR = undefined;
                             continue;
                         }

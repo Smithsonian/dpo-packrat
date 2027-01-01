@@ -237,7 +237,7 @@ export class DownloaderParser {
                 RK.logError(RK.LogSection.eHTTP,'parse arguments failed',`unable to find assetVersion with path ${pathToMatch}`,{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return this.recordStatus(404);
             } else {
-                RK.logWarning(RK.LogSection.eHTTP,'parse arguments',`unable to find assetVersion with path ${pathToMatch}, but allowed`,{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
+                RK.logDebug(RK.LogSection.eHTTP,'parse arguments',`no assetVersion yet at path ${pathToMatch} (allowed)`,{ idAssetVersion: this.idAssetVersion, url: this.requestURL },'HTTP.Route.DownloadParser');
                 return { success: true, matchedPartialPath }; // this.emitDownload(assetVersion);
             }
         }

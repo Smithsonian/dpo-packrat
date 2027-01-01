@@ -1,6 +1,8 @@
- 
+
 import { PublishScene } from '../../collections/impl/PublishScene';
 import * as COMMON from '@dpo-packrat/common';
+import * as CACHE from '../../cache';
+import { Config } from '../../config';
 import { expectLogErrors } from '../logGate';
 
 // Hermetic coverage for the publish decision logic: the EDAN search-flag
@@ -91,5 +93,83 @@ describe('PublishScene.updatePublishedState — SystemObjectVersion write', () =
         const sov = fakeSOV(COMMON.ePublishedState.eNotPublished, false);
         (ps as any).systemObjectVersion = sov;
         expect(await (ps as any).updatePublishedState(undefined, COMMON.ePublishedState.ePublished)).toBe(false);
+    });
+});
+
+describe('PublishScene.publish — a failed publish leaves the published state unchanged', () => {
+    let ps: PublishScene;
+    let sov: any;
+    let allowUnresolved: boolean;
+
+    // A PublishScene past analysis and staging, with a fake SystemObjectVersion and a fake collection.
+    function setup(createdTitle: string, updateResult: 'ok' | 'fail' = 'ok'): any {
+        ps = new PublishScene(0);
+        sov = {
+            _state: COMMON.ePublishedState.eNotPublished,
+            publishedStateEnum(): COMMON.ePublishedState { return this._state; },
+            setPublishedState(s: COMMON.ePublishedState): void { this._state = s; },
+            update: jest.fn(async () => true),
+        };
+        Object.assign(ps as any, {
+            analyzed: true,
+            scene: { EdanUUID: 'uuid-1' },
+            subject: { idSubject: 1 },
+            systemObjectVersion: sov,
+            sharedName: 'shared/uuid-1.zip',
+            svxDocument: {},
+            healSceneDocument: jest.fn(async () => undefined),
+            stageSceneFiles: jest.fn(async () => true),
+        });
+        const created = { url: 'edanmdm:uuid-1', title: createdTitle, status: 1, publicSearch: false, content: {} };
+        return {
+            createEdan3DPackage: jest.fn(async () => created),
+            updateEdan3DPackage: jest.fn(async () => (updateResult === 'ok' ? { ...created, status: 0 } : null)),
+        };
+    }
+
+    beforeEach(() => {
+        allowUnresolved = Config.features.edanAllowUnresolvedSubject;
+        Config.features.edanAllowUnresolvedSubject = false;
+        jest.spyOn(CACHE.LicenseCache, 'getLicenseResolver').mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+        Config.features.edanAllowUnresolvedSubject = allowUnresolved;
+        jest.restoreAllMocks();
+    });
+
+    test('an unresolved subject stops the publish before EDAN visibility or the state changes', async () => {
+        expectLogErrors('Publish.Scene');
+        const ICol = setup(': New Box Test (A)');
+        const result = await ps.publish(ICol, COMMON.ePublishedState.eAPIOnly);
+        expect(result.success).toBe(false);
+        expect(ICol.updateEdan3DPackage).not.toHaveBeenCalled();
+        expect(sov.update).not.toHaveBeenCalled();
+        expect(sov.publishedStateEnum()).toBe(COMMON.ePublishedState.eNotPublished);
+    });
+
+    test('a failed EDAN package update leaves the state unchanged', async () => {
+        expectLogErrors('Publish.Scene');
+        const ICol = setup('Subject: New Box Test (A)', 'fail');
+        const result = await ps.publish(ICol, COMMON.ePublishedState.eAPIOnly);
+        expect(result.success).toBe(false);
+        expect(ICol.updateEdan3DPackage).toHaveBeenCalledTimes(1);
+        expect(sov.update).not.toHaveBeenCalled();
+    });
+
+    test('a successful publish records the new state', async () => {
+        const ICol = setup('Subject: New Box Test (A)');
+        const result = await ps.publish(ICol, COMMON.ePublishedState.eAPIOnly);
+        expect(result.success).toBe(true);
+        expect(sov.update).toHaveBeenCalledTimes(1);
+        expect(sov.publishedStateEnum()).toBe(COMMON.ePublishedState.eAPIOnly);
+    });
+
+    test('hiding a scene is not blocked by an unresolved subject', async () => {
+        const ICol = setup(': New Box Test (A)');
+        sov._state = COMMON.ePublishedState.eAPIOnly;
+        const result = await ps.publish(ICol, COMMON.ePublishedState.eNotPublished);
+        expect(result.success).toBe(true);
+        expect(sov.publishedStateEnum()).toBe(COMMON.ePublishedState.eNotPublished);
     });
 });
