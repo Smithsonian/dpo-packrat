@@ -338,12 +338,15 @@ op_compare() {
             hc_report "$key" FAIL "$va -> (missing)"
         elif [[ "$va" == "$vb" ]]; then
             hc_report "$key" PASS "$va"
+        elif [[ "$key" == *.max && "$va" =~ ^[0-9]+$ && "$vb" =~ ^[0-9]+$ && "$vb" -gt "$va" ]]; then
+            # High-water ids only grow: a rise is activity between the snapshots, a drop is lost rows.
+            hc_report "$key" WARN "$va -> $vb (+$(( vb - va )) written between snapshots)"
         else
             hc_report "$key" FAIL "$va -> $vb ($(( vb - va )))"
         fi
     done < "$a"
     hc_summary "PARITY"
-    [[ "$HC_WORST" -eq 0 ]] && return 0 || return 2
+    return "$HC_WORST"
 }
 
 # ---------------------------------------------------------------------------
