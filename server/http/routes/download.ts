@@ -43,6 +43,11 @@ export async function download(request: Request, response: Response): Promise<bo
         return await DL.execute();
     } catch (error) {
         RK.logError(RK.LogSection.eHTTP,'download error',H.Helpers.getErrorString(error),H.Helpers.cleanExpressRequest(request),'HTTP.Route.Download');
+        // always answer, so the browser reports the failure instead of waiting on an open request
+        if (!response.headersSent)
+            response.status(500).send('Download failed');
+        else
+            response.destroy();
         return false;
     }
 }
@@ -272,7 +277,7 @@ export class Downloader {
     }
 
     private async emitDownloadContent(content: string | null, filename: string | null): Promise<boolean> {
-        this.response.setHeader('Content-disposition', `inline; filename=${filename ?? 'content.txt'}`);
+        this.response.setHeader('Content-disposition', H.Helpers.contentDisposition('inline', filename ?? 'content.txt'));
         this.response.setHeader('Content-type', 'text/plain');
         this.response.write(content ?? '');
         this.response.end();
@@ -285,7 +290,7 @@ export class Downloader {
             mimeType = mime.lookup(fileName) || 'application/octet-stream';
         RK.logInfo(RK.LogSection.eHTTP,'emit download from stream',undefined,{ fileName, mimeType },'HTTP.Route.Download');
 
-        this.response.setHeader('Content-disposition', 'attachment; filename=' + fileName);
+        this.response.setHeader('Content-disposition', H.Helpers.contentDisposition('attachment', fileName));
         if (mimeType)
             this.response.setHeader('Content-type', mimeType);
         readStream.pipe(this.response);

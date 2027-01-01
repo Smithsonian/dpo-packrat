@@ -39,7 +39,7 @@ export class MetadataExtractor {
                 if (results.success && results.metadata && results.metadata.size > 0)
                     this.eMetadataSource = MetadataExtractor.extractorImage.eMetadataSource();
             } else
-                RK.logWarning(RK.LogSection.eMETA,'extract metadata','does not handle filetype',{ fileName },'Metadata.Extractor');
+                RK.logDebug(RK.LogSection.eMETA,'extract metadata','does not handle filetype',{ fileName },'Metadata.Extractor');
         }
 
         if (!results.success)

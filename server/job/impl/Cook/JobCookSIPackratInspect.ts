@@ -778,7 +778,7 @@ export class JobCookSIPackratInspect extends JobCook<JobCookSIPackratInspectPara
 
         if (!assetVersion.FileName || path.extname(assetVersion.FileName).toLowerCase() !== '.zip') {
             // LOG.info(`JobCookSIPackratInspect.testForZipOrStream processing non-zip file ${RSR.fileName}`, LOG.LS.eJOB);
-            RK.logWarning(RK.LogSection.eJOB,'test for zip failed','processing non-zip file',{ fileName: assetVersion.FileName, idAssetVersions: this._idAssetVersions, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun },'Job.PackratInspect');
+            RK.logDebug(RK.LogSection.eJOB,'test for zip','processing non-zip file',{ fileName: assetVersion.FileName, idAssetVersions: this._idAssetVersions, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun },'Job.PackratInspect');
             return false;
         }
 
@@ -869,7 +869,7 @@ export class JobCookSIPackratInspect extends JobCook<JobCookSIPackratInspectPara
         // if we have at least one stream store them in our overrideMap, which is used to keep track of
         // streams/files for processing
         if (RSRs.length > 0) {
-            RK.logInfo(RK.LogSection.eJOB,'test for zip success','recording stream override for idAssetVersion',{ idAssetVersion: assetVersion.idAssetVersion, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun, RSRs },'Job.PackratInspect');
+            RK.logInfo(RK.LogSection.eJOB,'test for zip success','recording stream override for idAssetVersion',{ idAssetVersion: assetVersion.idAssetVersion, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun, files: RSRs.map(RSR => RSR.fileName) },'Job.PackratInspect');
             this._streamOverrideMap.set(this._idAssetVersions[0], RSRs);
             return true;
         }

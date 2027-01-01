@@ -345,7 +345,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
                         callback(new Error(error));
                         return;
                     } else {
-                        RK.logWarning(RK.LogSection.eHTTP,'get property from resource failed',`failed to compute resource, adding: ${pathS}`,{},'HTTP.Route.WebDAV');
+                        RK.logDebug(RK.LogSection.eHTTP,'get property from resource',`new file, adding: ${pathS}`,{},'HTTP.Route.WebDAV');
 
                         const utcMS: number = (new Date()).getTime();
                         resource = new FileSystemResource(webdav.ResourceType.File, 0, '', utcMS, utcMS);

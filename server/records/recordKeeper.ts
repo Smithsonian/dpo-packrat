@@ -237,7 +237,7 @@ export class RecordKeeper {
         // send our message to slack
         const slackResult = await RecordKeeper.sendSlack(type,group,subject,body,slackChannel,startDate,endDate,link);
         if(!slackResult.success)
-            RecordKeeper.logWarning(LogSection.eSYS,'failed to send slack message',slackResult.message,slackResult.data,'ReceordKeeper.sendMessage');
+            RecordKeeper.logWarning(LogSection.eSYS,'failed to send slack message',slackResult.message,slackResult.data,'RecordKeeper.sendMessage');
 
         // determine if successful or not. Only throw if both delivery systems failed
         if(emailResult.success===false && slackResult.success===false) {

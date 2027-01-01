@@ -108,7 +108,8 @@ export class Helpers {
     }
 
     /** Normalizes Unicode look-alike characters in filenames to their ASCII equivalents.
-     *  Prevents DB encoding errors when tables use latin1 or limited character sets. */
+     *  Required by Cook: its pipelines (xNormal) fail on non-ASCII filenames, which breaks scene and
+     *  download generation. Also avoids DB encoding errors on tables with limited character sets. */
     static sanitizeFilename(filename: string): string {
         return filename
             // Unicode hyphens/dashes → ASCII hyphen-minus (U+002D)
@@ -125,6 +126,18 @@ export class Helpers {
             .replace(/\uFF0E/g, '.').replace(/\uFF0C/g, ',')
             // Fullwidth underscore → ASCII
             .replace(/\uFF3F/g, '_');
+    }
+
+    /** Content-Disposition value that carries any filename safely (RFC 6266): an ASCII `filename`
+     *  fallback plus the exact UTF-8 name in `filename*`. Raw non-ASCII or control characters in a
+     *  header make Node reject the response. */
+    static contentDisposition(type: 'attachment' | 'inline', fileName: string): string {
+        const fallback: string = Helpers.sanitizeFilename(fileName)
+            .replace(/[^\x20-\x7E]/g, '_')
+            .replace(/["\\]/g, '_');
+        const encoded: string = encodeURIComponent(fileName)
+            .replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+        return `${type}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
     }
 
     /** Restores a multipart upload filename to its UTF-8 form.
@@ -742,6 +755,24 @@ export class Helpers {
         }
     }
 
+    /** Copy of request headers with credentials (cookies, authorization) replaced, safe to log. */
+    static redactHeaders(headers: Record<string, unknown>): Record<string, unknown> {
+        const redacted: Record<string, unknown> = { ...headers };
+        for (const key of ['cookie', 'set-cookie', 'authorization', 'proxy-authorization', 'x-api-key'])
+            if (key in redacted)
+                redacted[key] = '[redacted]';
+        return redacted;
+    }
+
+    /** Shallow copy of a request body with password fields replaced, safe to log. */
+    static redactBody(body: Record<string, unknown>): Record<string, unknown> {
+        const redacted: Record<string, unknown> = { ...body };
+        for (const key of Object.keys(redacted))
+            if (/pass(word)?|secret|token/i.test(key))
+                redacted[key] = '[redacted]';
+        return redacted;
+    }
+
     static cleanExpressRequest(req: any, includeBody: boolean = true, reduceHeaders: boolean = false, minimized: boolean = false): any {
         // returns a JSON object holding properties that can be easily used with console.log.
         // feeding a standard Request to console causes a stack overflow due to circular dependencies.
@@ -758,13 +789,13 @@ export class Helpers {
         }
 
         // extract meaningful info from request ignoring cyclic dependencies
-        const result = {
+        const result: Record<string, any> = {
             method: req.method || 'UNKNOWN',
             url: req.url || 'UNKNOWN',
-            headers: req.headers && typeof req.headers === 'object' ? req.headers : {},
+            headers: req.headers && typeof req.headers === 'object' ? Helpers.redactHeaders(req.headers) : {},
             params: req.params && typeof req.params === 'object' ? req.params : {},
             query: req.query && typeof req.query === 'object' ? req.query : {},
-            body: req.body && typeof req.body === 'object' ? req.body : {},
+            body: req.body && typeof req.body === 'object' ? Helpers.redactBody(req.body) : {},
             ip: ((req.ip || 'UNKNOWN')==='::1') ? 'LocalHost' : req.ip,
         };
 
@@ -784,7 +815,7 @@ export class Helpers {
             ];
 
             result.headers = allowedHeaders.reduce((filtered, key) => {
-                if (Object.prototype.hasOwnProperty.call(result, key)) {
+                if (Object.prototype.hasOwnProperty.call(result.headers, key)) {
                     filtered[key] = result.headers[key];
                 }
                 return filtered;

@@ -308,6 +308,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
                     const updatedPending = lodash.forEach(pending, file => {
                         if (file.id === id) {
                             lodash.set(file, 'status', FileUploadStatus.CANCELLED);
+                            lodash.set(file, 'progress', 0);
                         }
                     });
                     set({ pending: updatedPending });
@@ -328,6 +329,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
                 if (cancel) {
                     cancel();
                     file.status = FileUploadStatus.CANCELLED;
+                    file.progress = 0;
                     set({ pendingAttachments: updatedAttachments });
                 }
             }
@@ -340,6 +342,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
                 if (cancel) {
                     cancel();
                     file.status = FileUploadStatus.CANCELLED;
+                    file.progress = 0;
                     set({ pendingUpdates: updatedUpdates });
                 }
             }
@@ -486,7 +489,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
             if (file) {
                 if (file.status !== FileUploadStatus.CANCELLED) {
                     console.log(`[PACKRAT:ERROR] startUploadTransfer upload failed ${id}, ${JSON.stringify(file)}, exception ${message}`);
-                    const failedEvent: UploadFailedEvent = { id, message: 'cancelled'  };
+                    const failedEvent: UploadFailedEvent = { id, message: message || 'Upload failed' };
                     UploadEvents.dispatch(UploadEventType.FAILED, failedEvent);
                 }
             }
