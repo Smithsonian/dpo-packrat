@@ -109,11 +109,13 @@ ac_check_selinux() {
 }
 
 # Docker-published ports bypass firewalld, so the only protection for the app
-# ports is binding them to the host loopback.
+# ports is binding them to the host loopback. The native MariaDB listens on all
+# interfaces so the containers can reach it; firewalld guards it instead (see
+# ac_check_firewall).
 ac_check_exposure() {
     if ! command -v ss >/dev/null 2>&1; then hc_report EXPOSURE SKIP "ss unavailable"; return 0; fi
     local ports="" name p listeners exposed="" checked=""
-    for name in PACKRAT_CLIENT_PORT PACKRAT_SERVER_PORT PACKRAT_SOLR_PORT PACKRAT_DB_PORT; do
+    for name in PACKRAT_CLIENT_PORT PACKRAT_SERVER_PORT PACKRAT_SOLR_PORT; do
         p=$(app_var "$name") && ports+="$p "
     done
     ports+="9229"
@@ -150,7 +152,7 @@ ac_check_firewall() {
         open+="$(firewall-cmd --zone="$zone" --list-services 2>/dev/null) "
     done
     open=$(echo "$open" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ')
-    for p in 8080 $(app_var PACKRAT_CLIENT_PORT) $(app_var PACKRAT_SERVER_PORT) $(app_var PACKRAT_SOLR_PORT) 9229; do
+    for p in 8080 3306 $(app_var PACKRAT_CLIENT_PORT) $(app_var PACKRAT_SERVER_PORT) $(app_var PACKRAT_SOLR_PORT) 9229; do
         [[ " $open " == *" $p/tcp "* ]] && bad+="$p "
     done
     [[ " $open " == *" http-alt "* ]] && bad+="http-alt(8080) "

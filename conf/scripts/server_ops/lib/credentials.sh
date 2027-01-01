@@ -223,6 +223,10 @@ load_credentials() {
 
     parse_database_url "$url"
 
+    # host.docker.internal only resolves inside the app containers; from the
+    # host itself the database is reached on loopback.
+    [[ "$DB_HOST" == "host.docker.internal" ]] && DB_HOST="127.0.0.1"
+
     # Apply explicit per-environment overrides. The operator declares the
     # target host and database in the ops .env; the script does not infer
     # them from URL string-matching. This prevents a misconfigured URL
