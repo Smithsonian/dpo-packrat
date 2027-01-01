@@ -789,7 +789,7 @@ export class Helpers {
         }
 
         // extract meaningful info from request ignoring cyclic dependencies
-        const result = {
+        const result: Record<string, any> = {
             method: req.method || 'UNKNOWN',
             url: req.url || 'UNKNOWN',
             headers: req.headers && typeof req.headers === 'object' ? Helpers.redactHeaders(req.headers) : {},
