@@ -30,8 +30,10 @@
 #                         default, /3ddigip01/Packrat/Backups/Database)
 #   ACCEPT_BACKUP_MAX_H   newest dump must be younger than this (default 26)
 #   ACCEPT_CERT_WARN_D    certificate days-left WARN threshold (default 30)
+#   ACCEPT_SELINUX_IGNORE regex of host-agent process names whose AVC denials are
+#                         reported but not counted (default: SentinelOne + rhsmcertd)
 #
-# Exit code: 0 OK, 1 WARN, 2 FAIL (snapshot comparison: 0 equal, 2 differ).
+# Exit code: 0 OK, 1 WARN, 2 FAIL (snapshot comparison: 0 equal, 1 only high-water ids grew, 2 differ).
 #
 
 set -uo pipefail
@@ -51,6 +53,7 @@ init_traps
 ACCEPT_BACKUP_DIR="${ACCEPT_BACKUP_DIR:-${DEFAULT_BACKUP_DIR:-/3ddigip01/Packrat/Backups/Database}}"
 ACCEPT_BACKUP_MAX_H="${ACCEPT_BACKUP_MAX_H:-26}"
 ACCEPT_CERT_WARN_D="${ACCEPT_CERT_WARN_D:-30}"
+ACCEPT_SELINUX_IGNORE="${ACCEPT_SELINUX_IGNORE:-s1-.*|sentinelone.*|rhsmcertd.*}"
 
 # Core tables counted exactly; append-only tables (hundreds of millions of rows)
 # are compared by their high-water id, which is instant and moves on every write.
@@ -92,12 +95,23 @@ resolve_env_settings() {
 
 ac_check_selinux() {
     if ! command -v getenforce >/dev/null 2>&1; then hc_report SELINUX SKIP "getenforce unavailable"; return 0; fi
-    local mode denials="?"
+    local mode denials="?" ignored=0 ignored_by="" culprits="" comms
     mode=$(getenforce 2>/dev/null || echo unknown)
     if command -v ausearch >/dev/null 2>&1 && [[ $EUID -eq 0 ]]; then
-        denials=$(ausearch -m AVC,USER_AVC -ts today 2>/dev/null | grep -c 'type=AVC\|type=USER_AVC' || true)
+        # Denials from host agents outside the Packrat stack (endpoint security, subscription
+        # manager) are reported separately; they belong to the box owner, not the app.
+        comms=$(ausearch -m AVC,USER_AVC -ts today -i 2>/dev/null | grep -E 'type=(AVC|USER_AVC)' | grep -o 'comm=[^ ]*' | cut -d= -f2 | tr -d '"' || true)
+        denials=0
+        if [[ -n "$comms" ]]; then
+            denials=$(grep -cvE "^(${ACCEPT_SELINUX_IGNORE})$" <<< "$comms" || true)
+            ignored=$(grep -cE "^(${ACCEPT_SELINUX_IGNORE})$" <<< "$comms" || true)
+            ignored_by=$(grep -E "^(${ACCEPT_SELINUX_IGNORE})$" <<< "$comms" | sort -u | tr '\n' ' ' || true)
+            culprits=$(grep -vE "^(${ACCEPT_SELINUX_IGNORE})$" <<< "$comms" | sort | uniq -c | sort -rn | head -5 | awk '{printf "%s(%s) ", $2, $1}' || true)
+        fi
     fi
     local note="AVC denials today: $denials"
+    [[ -n "$culprits" ]] && note+=" from ${culprits% }"
+    [[ "$ignored" -gt 0 ]] && note+="; $ignored from host agents ignored (${ignored_by% })"
     [[ "$denials" == "?" ]] && note="AVC log not readable (run as root)"
     if [[ "$mode" != "Enforcing" ]]; then
         hc_report SELINUX WARN "$mode; $note"
@@ -206,6 +220,21 @@ ac_check_cert() {
         hc_report CERT WARN "$ACCEPT_SITE_HOST expires $end ($days days)"
     else
         hc_report CERT PASS "$ACCEPT_SITE_HOST valid $days more days"
+    fi
+}
+
+# Containers reach the network (DNS, LDAP, EDAN, Cook) only through the host's IPv4
+# forwarding. A hardened baseline can pin it to 0 in /etc/sysctl.conf and re-apply it.
+ac_check_ipforward() {
+    local live persisted
+    live=$(sysctl -n net.ipv4.ip_forward 2>/dev/null || echo "?")
+    persisted=$(grep -hE '^[[:space:]]*net\.ipv4\.ip_forward[[:space:]]*=' /etc/sysctl.d/*.conf /etc/sysctl.conf 2>/dev/null | tail -1 | awk -F= '{gsub(/[[:space:]]/,"",$2); print $2}')
+    if [[ "$live" != "1" ]]; then
+        hc_report IPFORWARD FAIL "net.ipv4.ip_forward=$live: containers have no egress (sysctl -w net.ipv4.ip_forward=1)"
+    elif [[ "$persisted" == "0" ]]; then
+        hc_report IPFORWARD WARN "on now, but the host config sets 0: reverts on reboot or the next baseline run"
+    else
+        hc_report IPFORWARD PASS "on (persisted: ${persisted:-not pinned})"
     fi
 }
 
@@ -374,6 +403,7 @@ op_run() {
     ac_check_selinux
     ac_check_exposure
     ac_check_firewall
+    ac_check_ipforward
     ac_check_site
     ac_check_cert
     ac_check_flags

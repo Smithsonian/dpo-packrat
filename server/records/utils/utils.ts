@@ -132,10 +132,15 @@ export const safeFlattenObject = (data: unknown): Record<string, string> => {
     return { value: data?.toString?.() ?? '' };
 };
 export const stripCircular = <T>(obj: T): T => {
-    // remove circular dependencies from submitted data to be logged
+    // remove circular dependencies from submitted data to be logged, and reduce streams and
+    // binary payloads to a short description so file contents never land in the log
     const seen = new WeakSet();
     return JSON.parse(JSON.stringify(obj, (_key, value) => {
         if (typeof value === 'object' && value !== null) {
+            if (typeof value.pipe === 'function') return '[Stream]';
+            if (value.type === 'Buffer' && Array.isArray(value.data)) return `[Buffer ${value.data.length} bytes]`;
+            if (ArrayBuffer.isView(value)) return `[${value.constructor.name} ${value.byteLength} bytes]`;
+            if (value instanceof ArrayBuffer) return `[ArrayBuffer ${value.byteLength} bytes]`;
             if (seen.has(value)) return '[Circular]';
             seen.add(value);
         }

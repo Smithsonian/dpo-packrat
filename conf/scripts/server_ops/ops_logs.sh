@@ -11,7 +11,7 @@
 #
 # env tokens : 1 | 2 | prod | production | staging | stage | dev
 # ops        :
-#   tail    [date|latest|today] [--raw]
+#   tail    [date|latest|today] [--raw] [--level crit|error|warn|info|debug]
 #   less    [date|latest|today] [--raw]
 #   copy    <start-date> <end-date> [dest-dir]   (output: flat .zip)
 #   backup  [date] [--format zip|tar.gz]       (default: yesterday, zip)
@@ -203,15 +203,27 @@ resolve_log_files() {
 
 op_tail() {
     OPS_CURRENT_OP="tail"
-    local raw=0 hint=""
+    local raw=0 hint="" min_level="debug"
     while (( $# > 0 )); do
         case "$1" in
-            --raw) raw=1 ;;
-            *)     [[ -z "$hint" ]] && hint="$1" ;;
+            --raw)   raw=1 ;;
+            --level) min_level="${2:-debug}"; shift ;;
+            *)       [[ -z "$hint" ]] && hint="$1" ;;
         esac
         shift
     done
     [[ -z "$hint" ]] && hint="today"
+
+    # Minimum level -> the levels shown (perf rides with info).
+    local levels
+    case "$min_level" in
+        crit)  levels="crit" ;;
+        error) levels="crit|error" ;;
+        warn)  levels="crit|error|warn" ;;
+        info)  levels="crit|error|warn|info|perf" ;;
+        debug) levels="" ;;
+        *)     err "unknown --level '$min_level' (crit|error|warn|info|debug)"; return 2 ;;
+    esac
 
     require_cmd tail || return 127
 
@@ -220,16 +232,22 @@ op_tail() {
 
     banner "TAIL LOG ($ENV_LABEL)"
     echo "File: $file"
+    [[ -n "$levels" ]] && echo "Levels: ${levels//|/, }"
     echo ""
+
+    # Level filter runs on the raw JSON before formatting; non-JSON lines always pass.
+    level_filter() {
+        if [[ -z "$levels" ]]; then cat; else grep --line-buffered -E "\"level\":\"($levels)\"|^[^{]"; fi
+    }
 
     if (( raw == 1 )) || ! command -v jq >/dev/null 2>&1; then
         if (( raw == 0 )); then
             warn "jq not installed - falling back to raw output"
         fi
-        tail -F -- "$file"
+        tail -F -- "$file" | level_filter
     else
         # Preserve SIGPIPE to exit cleanly when the user Ctrl+Cs.
-        tail -F -- "$file" | while IFS= read -r line; do
+        tail -F -- "$file" | level_filter | while IFS= read -r line; do
             process_line "$line"
         done
     fi
@@ -566,7 +584,9 @@ main_menu() {
     local c
     read -r -p "Choose: " c
     case "$c" in
-        1)    run_op op_tail   || return $MENU_RC_QUIT ;;
+        1)    local lvl
+              read -r -p "Minimum level (crit|error|warn|info|debug, blank=all): " lvl
+              run_op op_tail ${lvl:+--level "$lvl"} || return $MENU_RC_QUIT ;;
         2)    run_op op_less   || return $MENU_RC_QUIT ;;
         3)    run_op op_copy   || return $MENU_RC_QUIT ;;
         4)    run_op op_backup || return $MENU_RC_QUIT ;;

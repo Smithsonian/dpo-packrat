@@ -869,7 +869,7 @@ export class JobCookSIPackratInspect extends JobCook<JobCookSIPackratInspectPara
         // if we have at least one stream store them in our overrideMap, which is used to keep track of
         // streams/files for processing
         if (RSRs.length > 0) {
-            RK.logInfo(RK.LogSection.eJOB,'test for zip success','recording stream override for idAssetVersion',{ idAssetVersion: assetVersion.idAssetVersion, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun, RSRs },'Job.PackratInspect');
+            RK.logInfo(RK.LogSection.eJOB,'test for zip success','recording stream override for idAssetVersion',{ idAssetVersion: assetVersion.idAssetVersion, jobName: this.name(), idJobRun: this._dbJobRun.idJobRun, files: RSRs.map(RSR => RSR.fileName) },'Job.PackratInspect');
             this._streamOverrideMap.set(this._idAssetVersions[0], RSRs);
             return true;
         }
