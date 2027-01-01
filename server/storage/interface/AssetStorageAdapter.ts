@@ -1479,6 +1479,12 @@ export class AssetStorageAdapter {
             all: new Array<string>()
         };
 
+        // only archives have contents to list; any other file is reported as the single file it is
+        if (path.extname(assetVersion.FileName).toLowerCase() !== '.zip' && !assetVersion.BulkIngest) {
+            retValue.all.push(assetVersion.FileName);
+            return retValue;
+        }
+
         const ASC: CrackAssetResult = await AssetStorageAdapter.crackAsset(assetVersion); /* istanbul ignore next */
 
         if (!ASC.zip) {     // if our file is not a zip, just return it
