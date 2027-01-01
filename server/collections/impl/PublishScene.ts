@@ -14,7 +14,6 @@ import * as COMMON from '@dpo-packrat/common';
 import { EdanCollection } from './EdanCollection';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 
-import { v4 as uuidv4 } from 'uuid';
 import { Readable } from 'stream';
 import path from 'path';
 import lodash from 'lodash';
@@ -288,7 +287,7 @@ export class PublishScene {
 
             // create UUID if not done already
             if (!this.scene.EdanUUID) {
-                this.scene.EdanUUID = uuidv4();
+                this.scene.EdanUUID = H.Helpers.generateGUID();
                 if (!await this.scene.update()) {
                     RK.logError(RK.LogSection.eCOLL,'fetch scene failed','unable to persist UUID for scene object',{ scene: this.scene },'Publish.Scene');
                     return false;

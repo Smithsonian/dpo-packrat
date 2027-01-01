@@ -7,7 +7,7 @@ import { RateManager, RateManagerConfig, RateManagerResult, RateManagerMetrics }
 // declaring this empty for branding/clarity since it is used
 // for instances that are not related to the RateManager
  
-export interface EmailResult extends RateManagerResult {}
+export type EmailResult = RateManagerResult;
 
 interface EmailEntry {
     type: NotifyType,

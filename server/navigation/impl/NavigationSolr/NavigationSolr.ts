@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import solr from 'solr-client';
+import { SolrQuery } from './SolrQuery';
 
 import * as NAV from '../../interface';
 import * as CACHE from '../../../cache';
@@ -35,12 +35,12 @@ export class NavigationSolr implements NAV.INavigation {
 
     // #region INavigation interface
     async getObjectChildren(filter: NAV.NavigationFilter): Promise<NAV.NavigationResult> {
-        const SQ: solr.Query = await this.computeSolrNavQuery(filter);
+        const SQ: SolrQuery = await this.computeSolrNavQuery(filter);
         return await this.executeSolrNavQuery(filter, SQ);
     }
 
     async getMetadata(filter: NAV.MetadataFilter): Promise<NAV.MetadataResult> {
-        const SQ: solr.Query = await this.computeSolrMetaQuery(filter);
+        const SQ: SolrQuery = await this.computeSolrMetaQuery(filter);
         return await this.executeSolrMetaQuery(filter, SQ);
     }
 
@@ -50,8 +50,8 @@ export class NavigationSolr implements NAV.INavigation {
     // #endregion
 
     // #region Compute Nav Query
-    private async computeSolrNavQuery(filter: NAV.NavigationFilter): Promise<solr.Query> {
-        let SQ: solr.Query = this._solrClientPackrat._client.query().edismax();    // use edismax query parser instead of lucene default
+    private async computeSolrNavQuery(filter: NAV.NavigationFilter): Promise<SolrQuery> {
+        let SQ: SolrQuery = this._solrClientPackrat.query().edismax();    // use edismax query parser instead of lucene default
 
         // Retired objects are hidden unless the caller opts in via the "Show retired" filter.
         if (filter.showRetired !== true)
@@ -179,19 +179,19 @@ export class NavigationSolr implements NAV.INavigation {
         return fullArkID ? eArkIDIdentifier.eFull : eArkIDIdentifier.ePartial;
     }
 
-    private async computeFilterParamFromSystemObjectType(SQ: solr.Query, systemObjectTypes: COMMON.eSystemObjectType[], filterSchema: string, operator: string): Promise<solr.Query> {
+    private async computeFilterParamFromSystemObjectType(SQ: SolrQuery, systemObjectTypes: COMMON.eSystemObjectType[], filterSchema: string, operator: string): Promise<SolrQuery> {
         const filterValueList: string[] | null = await this.transformSystemObjectTypeArrayToStrings(systemObjectTypes);
         return this.computeFilterParamFromStrings(SQ, filterValueList, filterSchema, operator);
     }
 
-    private async computeFilterParamFromVocabIDArray(SQ: solr.Query, vocabFilterIDs: number[], filterSchema: string, operator?: string | undefined): Promise<solr.Query> {
+    private async computeFilterParamFromVocabIDArray(SQ: SolrQuery, vocabFilterIDs: number[], filterSchema: string, operator?: string | undefined): Promise<SolrQuery> {
         if (operator === undefined)
             operator = '&&';
         const filterValueList: string[] | null = await this.transformVocabIDArrayToStrings(vocabFilterIDs);
         return this.computeFilterParamFromStrings(SQ, filterValueList, filterSchema, operator);
     }
 
-    private computeFilterParamFromStrings(SQ: solr.Query, filterValueList: string[] | null, filterSchema: string, operator: string): solr.Query  {
+    private computeFilterParamFromStrings(SQ: SolrQuery, filterValueList: string[] | null, filterSchema: string, operator: string): SolrQuery  {
         if (!filterValueList || filterValueList.length == 0)
             return SQ;
 
@@ -204,7 +204,7 @@ export class NavigationSolr implements NAV.INavigation {
         return SQ.matchFilter(filterSchema, filterParam);
     }
 
-    private computeFilterParamFromNumbers(SQ: solr.Query, filterValueList: number[] | null, filterSchema: string, operator: string): solr.Query  {
+    private computeFilterParamFromNumbers(SQ: SolrQuery, filterValueList: number[] | null, filterSchema: string, operator: string): SolrQuery  {
         if (!filterValueList || filterValueList.length == 0)
             return SQ;
 
@@ -247,7 +247,7 @@ export class NavigationSolr implements NAV.INavigation {
     // #endregion
 
     // #region Execute Nav Query
-    private async executeSolrNavQuery(filter: NAV.NavigationFilter, SQ: solr.Query): Promise<NAV.NavigationResult> {
+    private async executeSolrNavQuery(filter: NAV.NavigationFilter, SQ: SolrQuery): Promise<NAV.NavigationResult> {
         let error: string = '';
         const entries: NAV.NavigationResultEntry[] = [];
         const queryResult: SolrQueryResult = await this.executeSolrQueryWorker(this._solrClientPackrat, SQ);
@@ -403,8 +403,8 @@ export class NavigationSolr implements NAV.INavigation {
     // #endregion
 
     // #region Compute Meta Query
-    private async computeSolrMetaQuery(filter: NAV.MetadataFilter): Promise<solr.Query> {
-        let SQ: solr.Query = this._solrClientMeta._client.query().edismax();    // use edismax query parser instead of lucene default
+    private async computeSolrMetaQuery(filter: NAV.MetadataFilter): Promise<SolrQuery> {
+        let SQ: SolrQuery = this._solrClientMeta.query().edismax();    // use edismax query parser instead of lucene default
         SQ = SQ.q('*:*');
 
         // idRoot: number;                         // idSystemObject for whom to fetch metadata, either its own metadata (forAssetChildren === false) or that of its asset version childrens' metadata (forAssetChildren === true)
@@ -433,7 +433,7 @@ export class NavigationSolr implements NAV.INavigation {
     // #endregion
 
     // #region Execute Meta Query
-    async executeSolrMetaQuery(filter: NAV.MetadataFilter, SQ: solr.Query): Promise<NAV.MetadataResult> {
+    async executeSolrMetaQuery(filter: NAV.MetadataFilter, SQ: SolrQuery): Promise<NAV.MetadataResult> {
         let error: string = '';
         const entries: NAV.MetadataResultEntry[] = [];
         const queryResult: SolrQueryResult = await this.executeSolrQueryWorker(this._solrClientMeta, SQ);
@@ -486,9 +486,9 @@ export class NavigationSolr implements NAV.INavigation {
     // #endregion
 
     // #region Execute Nav Helpers
-    private async executeSolrQueryWorker(solrClient: SolrClient, SQ: solr.Query): Promise<SolrQueryResult> {
+    private async executeSolrQueryWorker(solrClient: SolrClient, SQ: SolrQuery): Promise<SolrQueryResult> {
         try {
-            const SR = await solrClient._client.search(SQ);
+            const SR = await solrClient.search(SQ);
             return { result: SR.response, nextCursorMark: SR.nextCursorMark, error: null };
         } catch (err) {
             const errStack = err instanceof Error ? err.stack : String(err);

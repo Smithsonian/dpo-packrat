@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
  
 import fetch, { RequestInit } from 'node-fetch';
-import { v4 as uuidv4 } from 'uuid';
 import * as COL from '../interface';
 import { PublishScene } from './PublishScene';
 import { PublishSubject } from './PublishSubject';
@@ -312,7 +311,7 @@ export class EdanCollection implements COL.ICollection {
     generateArk(prefix: string | null, prependNameAuthority: boolean, isMedia: boolean): string {
         if (!prefix)
             prefix = isMedia ? DEFAULT_ARK_SHOULDER_MEDIA : DEFAULT_ARK_SHOULDER;
-        const arkId: string = `ark:${NAME_ASSIGNING_AUTHORITY}/${prefix}${uuidv4()}`;
+        const arkId: string = `ark:${NAME_ASSIGNING_AUTHORITY}/${prefix}${H.Helpers.generateGUID()}`;
         return prependNameAuthority ? this.transformArkIntoUrl(arkId) : arkId;
     }
 

@@ -13,8 +13,8 @@ import { RecordKeeper as RK } from '../../../records/recordKeeper';
 import { packageHasSceneFile, sceneUpdateMissingSceneFileMessage, sceneUpdateModelOnlyMessage } from '../../../utils/updatePackageGuard';
 import { ModelPackageInspection, modelPackageIssuesMessage } from '../../../utils/modelPackage';
 
-// import * as sharp from 'sharp';
 import sharp from 'sharp';
+import type { Sharp, Stats } from 'sharp';
 import * as path from 'path';
 
 // This Workflow represents an upload action, typically initiated by a user.
@@ -33,7 +33,6 @@ export class WorkflowUpload implements WF.IWorkflow {
     constructor(workflowParams: WF.WorkflowParameters, workflowData: DBAPI.WorkflowConstellation) {
         this.workflowParams = workflowParams;
         this.workflowData = workflowData;
-        this.workflowParams; this.workflowData;
     }
 
     async start(): Promise<H.IOResults> {
@@ -335,8 +334,8 @@ export class WorkflowUpload implements WF.IWorkflow {
         if (!buffer)
             return this.handleError(`WorkflowUpload.validateFile unable to read stream for ${fileName}`);
         try {
-            const SH: sharp.Sharp = sharp(buffer);
-            const stats: sharp.Stats = await SH.stats();
+            const SH: Sharp = sharp(buffer);
+            const stats: Stats = await SH.stats();
             RK.logDebug(RK.LogSection.eWF,'validating image',undefined, { fileName, stats },'Workflow.Upload');
             return (stats.channels.length >= 1)
                 ? this.appendToWFReport(`Upload validated ${fileName}`)

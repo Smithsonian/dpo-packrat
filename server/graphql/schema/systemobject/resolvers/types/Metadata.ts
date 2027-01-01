@@ -23,13 +23,11 @@ const Metadata = {
         return parent.idVMetadataSource ? await DBAPI.Vocabulary.fetch(parent.idVMetadataSource) : null;
     },
     Label: (parent: Parent): string => {
-        const { label, content } = computeLabelAndContent(parent);
-        content;
+        const { label } = computeLabelAndContent(parent);
         return label;
     },
     Value: (parent: Parent): string => {
-        const { label, content } = computeLabelAndContent(parent);
-        label;
+        const { content } = computeLabelAndContent(parent);
         return content;
     },
 };

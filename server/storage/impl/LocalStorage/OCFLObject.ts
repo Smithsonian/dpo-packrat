@@ -383,12 +383,11 @@ export class OCFLObject {
      *
      * @param fileName
      */
-    async purge(fileName: string): Promise<H.IOResults> {
+    async purge(_fileName: string): Promise<H.IOResults> {
         const results: H.IOResults = {
             success: false,
             error: 'Not Implemented'
         };
-        fileName;
         return results;
     }
 

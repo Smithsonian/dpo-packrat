@@ -89,6 +89,27 @@ describe('Utils: Helpers', () => {
         expect(H.Helpers.validFilename('.lpt5')).toBeTruthy();
     });
 
+    test('Utils: Helpers.decodeMultipartFilename', () => {
+        // what the multipart parser yields for raw UTF-8 bytes: one latin1 character per byte
+        const asParsed = (name: string): string => Buffer.from(name, 'utf8').toString('latin1');
+
+        // raw UTF-8 names are restored
+        for (const name of ['Café_scan.zip', 'модель.obj', '模型.glb', 'Scan – Final.zip', 'It’s here.tif', 'emoji_🦴.zip'])
+            expect(H.Helpers.decodeMultipartFilename(asParsed(name))).toBe(name);
+
+        // restored names then sanitize exactly as before (Unicode dash/quote → ASCII)
+        expect(H.Helpers.sanitizeFilename(H.Helpers.decodeMultipartFilename(asParsed('Scan – Final’s.zip')))).toBe('Scan - Final\'s.zip');
+
+        // ASCII and empty names are untouched
+        expect(H.Helpers.decodeMultipartFilename('model_scan-01.zip')).toBe('model_scan-01.zip');
+        expect(H.Helpers.decodeMultipartFilename('')).toBe('');
+
+        // already-decoded names pass through: characters beyond latin1, or latin1 that is not valid UTF-8
+        expect(H.Helpers.decodeMultipartFilename('Café_模型.zip')).toBe('Café_模型.zip');
+        expect(H.Helpers.decodeMultipartFilename('Café.zip')).toBe('Café.zip');
+        expect(H.Helpers.decodeMultipartFilename('Ü.tif')).toBe('Ü.tif');
+    });
+
     test('Utils: Helpers.createDirectory', async () => {
         let res: H.IOResults = await H.Helpers.createDirectory(directoryPath);
         expect(res.success).toBeTruthy();

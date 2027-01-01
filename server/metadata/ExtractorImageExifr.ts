@@ -5,7 +5,7 @@ import { RecordKeeper as RK } from '../records/recordKeeper';
 
 import * as path from 'path';
 import exifr from 'exifr';
-import { imageSize } from 'image-size';
+import { readImageDimensions } from '../utils/imageDimensions';
 
 export class ExtractorImageExifr implements IExtractor  {
     async initialize(): Promise<IExtractorResults> {
@@ -61,9 +61,9 @@ export class ExtractorImageExifr implements IExtractor  {
                 metadata.set(name, value);
             }
 
-            // If our exif/iptc/jfif info does not contain height & width, calculate that directly using image-size:
+            // If our exif/iptc/jfif info does not contain height & width, read them from the image header:
             if (!metadata.has('ImageHeight') || !metadata.has('ImageWidth')) {
-                const dimensions = imageSize(fileName); /* istanbul ignore next */
+                const dimensions = await readImageDimensions(fileName); /* istanbul ignore next */
                 if (dimensions.height)
                     metadata.set('ImageHeight', dimensions.height.toString()); /* istanbul ignore next */
                 if (dimensions.width)

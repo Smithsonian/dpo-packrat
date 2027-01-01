@@ -22,7 +22,7 @@ import * as path from 'path';
 import * as fs from 'fs/promises';
 import * as crypto from 'crypto';
 import { promisify } from 'util';
-import { imageSize } from 'image-size';
+import { readImageDimensions } from '../../../utils/imageDimensions';
 
 import { JobPackrat, JobIOResults } from '../NS';
 import * as JOB from '../../interface';
@@ -469,7 +469,7 @@ interface HeaderSampleData {
  * failure — the caller decides whether that's fatal.
  *
  * Format dispatch is by extension. TIFF goes through MetadataExtractor
- * (exiftool); JPEG and PNG use the synchronous `image-size` library,
+ * (exiftool); JPEG and PNG use the header-only image dimension reader,
  * matching the photogrammetry validation pipeline so a slice that wouldn't
  * be accepted as a photogrammetry image isn't silently accepted here.
  */
@@ -492,18 +492,15 @@ async function inspectImageSlice(filePath: string, entryName: string): Promise<{
         return { data };
     }
 
-    // JPEG / PNG: image-size reads the header bytes only — fast and synchronous.
+    // JPEG / PNG: dimensions come from the header bytes only (no bit depth from this reader).
     try {
-        const dims = imageSize(filePath);
-        if (!dims || !dims.width || !dims.height)
+        const dims = await readImageDimensions(filePath);
+        if (!dims.width || !dims.height)
             return { data: {}, error: `${subtype} header parse returned no dimensions` };
         const data: HeaderSampleData = {
             dimensionsX: dims.width,
             dimensionsY: dims.height,
         };
-        // JPEG has no header bit-depth field; PNG always reports bit-depth.
-        if (subtype === 'PNG' && typeof (dims as any).bitDepth === 'number')
-            data.bitDepth = (dims as any).bitDepth;
         return { data };
     } catch (err) {
         return { data: {}, error: `${subtype} header parse threw: ${H.Helpers.getErrorString(err)}` };

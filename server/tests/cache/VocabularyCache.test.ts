@@ -831,7 +831,7 @@ function vocabularyCacheTestWorker(eMode: eCacheTestMode): void {
                 }
 
                 const eVocabIDFetch: COMMON.eVocabularyID | undefined = await VocabularyCache.vocabularyIdToEnum(idVocabulary || 0);
-                expect(eVocabIDFetch).toBeTruthy;
+                expect(eVocabIDFetch).toBeDefined();
                 expect(eVocabIDFetch).toEqual(eVocabID);
             }
             expect(await VocabularyCache.vocabularyEnumToId(COMMON.eVocabularyID.eNone)).toBeFalsy();

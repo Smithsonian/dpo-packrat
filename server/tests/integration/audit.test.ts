@@ -33,6 +33,7 @@ import { ASL } from '../../utils/localStore';
 import { Config, AuditTier } from '../../config';
 import { RecordKeeper as RK } from '../../records/recordKeeper';
 import type { AuditBufferEntry } from '../../audit/auditBuffer';
+import { eEventKey } from '../../event/interface/EventEnums';
 
 type CreateManyMock = jest.Mock<Promise<{ count: number }>, [{ data: unknown[] }]>;
 
@@ -191,10 +192,9 @@ describe('Audit integration — DB API call produces correct row shape', () => {
         // The bug fix lives in DBObject.createMany. Direct unit coverage in
         // server/tests/audit/DBObject.createMany.test.ts; we re-assert here at
         // the AuditFactory level via the legacy shim.
-        const eEvent = require('../../event/interface/EventEnums').eEventKey;
-        expect(AuditFactory.keyToAuditType(eEvent.eDBCreate)).toBe(eAuditType.eDBCreate);
-        expect(AuditFactory.keyToAuditType(eEvent.eDBUpdate)).toBe(eAuditType.eDBUpdate);
-        expect(AuditFactory.keyToAuditType(eEvent.eDBDelete)).toBe(eAuditType.eDBDelete);
+        expect(AuditFactory.keyToAuditType(eEventKey.eDBCreate)).toBe(eAuditType.eDBCreate);
+        expect(AuditFactory.keyToAuditType(eEventKey.eDBUpdate)).toBe(eAuditType.eDBUpdate);
+        expect(AuditFactory.keyToAuditType(eEventKey.eDBDelete)).toBe(eAuditType.eDBDelete);
     });
 
     test('idSystemObject is populated from the cache when caller omits it', async () => {
