@@ -78,14 +78,13 @@ const uploadFetch = (url: string, options: any): any =>
         // if we have an upload request then connect our callbacks to handle responses
         if (xhr.upload) {
             xhr.upload.onprogress = options.onProgress;
-            xhr.upload.onabort = options.onCancel;
             xhr.upload.onerror = options.onFailed;
         }
 
-        // why cancel and abort here automatically?
-        // options.onCancel(() => {
-        //     xhr.abort();
-        // });
+        // hand the upload store a way to stop this transfer; its cancel control calls it, and the
+        // abort then rejects through xhr.onabort above
+        if (typeof options.onCancel === 'function')
+            options.onCancel(() => xhr.abort());
 
         xhr.send(options.body);
     });

@@ -486,7 +486,7 @@ export const useUploadStore = create<UploadStore>((set: SetState<UploadStore>, g
             if (file) {
                 if (file.status !== FileUploadStatus.CANCELLED) {
                     console.log(`[PACKRAT:ERROR] startUploadTransfer upload failed ${id}, ${JSON.stringify(file)}, exception ${message}`);
-                    const failedEvent: UploadFailedEvent = { id, message: 'cancelled'  };
+                    const failedEvent: UploadFailedEvent = { id, message: message || 'Upload failed' };
                     UploadEvents.dispatch(UploadEventType.FAILED, failedEvent);
                 }
             }
