@@ -1,6 +1,6 @@
 import { Request } from 'express';
 import { ApolloServerOptions as ApolloServerOptionsType, BaseContext } from '@apollo/server';
-import { GraphQLError, GraphQLFormattedError } from 'graphql';
+import { GraphQLError, GraphQLFormattedError, Kind, OperationDefinitionNode, parse } from 'graphql';
 
 import GraphQLApi from './api';
 import schema from './schema';
@@ -9,12 +9,35 @@ import * as COMMON from '@dpo-packrat/common';
 import * as H from '../utils/helpers';
 import { RecordKeeper as RK } from '../records/recordKeeper';
 
-const unauthenticatedGQLQueries: Set<string> = new Set<string>([
+// Query fields answered without a login (the client loads these before the user signs in).
+const unauthenticatedGQLFields: Set<string> = new Set<string>([
     'getCurrentUser',
-    'getVocabularyEntries(input: $input)',
-    'getLicenseList(input: $input)',
-    'getAllUsers(input: $input)',
+    'getVocabularyEntries',
+    'getLicenseList',
 ]);
+
+/** True when the request runs a query operation whose every top-level field is in the unauthenticated
+ *  allowlist. The operation is resolved from the parsed document (honoring operationName), so a gated
+ *  field or a second operation cannot ride along with an allowlisted one. Anything unparseable, any
+ *  mutation or subscription, and any top-level fragment is refused. */
+function isUnauthenticatedOperation(req: Request): boolean {
+    const query: unknown = req.body?.query;
+    if (typeof query !== 'string' || !query)
+        return false;
+    let operations: OperationDefinitionNode[];
+    try {
+        operations = parse(query).definitions.filter((d): d is OperationDefinitionNode => d.kind === Kind.OPERATION_DEFINITION);
+    } catch {
+        return false;
+    }
+    const operationName: unknown = req.body?.operationName;
+    const operation: OperationDefinitionNode | undefined = (typeof operationName === 'string' && operationName)
+        ? operations.find(op => op.name?.value === operationName)
+        : (operations.length === 1 ? operations[0] : undefined);
+    if (!operation || operation.operation !== 'query' || operation.selectionSet.selections.length === 0)
+        return false;
+    return operation.selectionSet.selections.every(sel => sel.kind === Kind.FIELD && unauthenticatedGQLFields.has(sel.name.value));
+}
 
 // Context value handed to resolvers.
 export interface PackratContext extends BaseContext {
@@ -27,12 +50,11 @@ export interface PackratContext extends BaseContext {
 // (it is no longer part of the ApolloServer constructor options). Throwing a
 // GraphQLError with http.status here produces the 401 response for unauthenticated calls.
 export const apolloContext = async ({ req }: { req: Request }): Promise<PackratContext> => {
-    if (!isAuthenticated(req)) {
+    if (!isAuthenticated(req) && !isUnauthenticatedOperation(req)) {
         const gqlQuery: string = computeGQLQuery(req) || '';
-        if (!unauthenticatedGQLQueries.has(gqlQuery))
-            throw new GraphQLError(`${COMMON.authenticationFailureMessage} for ${gqlQuery}`, {
-                extensions: { code: 'UNAUTHENTICATED', http: { status: 401 } },
-            });
+        throw new GraphQLError(`${COMMON.authenticationFailureMessage} for ${gqlQuery}`, {
+            extensions: { code: 'UNAUTHENTICATED', http: { status: 401 } },
+        });
     }
 
     return {

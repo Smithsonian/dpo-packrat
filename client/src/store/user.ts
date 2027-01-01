@@ -8,6 +8,7 @@ import { User, GetCurrentUserDocument } from '../types/graphql';
 import { apolloClient } from '../graphql';
 import { QueryOptions } from '@apollo/client';
 import API, { AuthResponseType } from '../api';
+import { useUsersStore } from './users';
 
 type UserStore = {
     user: User | null;
@@ -60,6 +61,13 @@ export const useUserStore = create<UserStore>((set: SetState<UserStore>, get: Ge
             };
         }
         set({ user });
+
+        // the user list requires a signed-in session, so it is loaded once the login succeeds
+        try {
+            await useUsersStore.getState().updateUsersEntries();
+        } catch (error) {
+            console.log(`Unable to load the user list after login: ${error}`);
+        }
 
         return authResponse;
     },

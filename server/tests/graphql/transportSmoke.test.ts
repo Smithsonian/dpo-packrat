@@ -96,4 +96,105 @@ describe('GraphQL transport + auth gate (real Apollo over HTTP)', () => {
             spy.mockRestore();
         }
     });
+
+    // Sends a request with the HTTP auth gate forced on and the caller unauthenticated.
+    async function postUnauthenticated(body: Record<string, unknown>): Promise<request.Response> {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const authModule = require('../../http/auth');
+        const spy = jest.spyOn(authModule, 'isAuthenticated').mockReturnValue(false);
+        try {
+            return await request(app).post('/graphql').send(body);
+        } finally {
+            spy.mockRestore();
+        }
+    }
+
+    const expectRefused = (res: request.Response): void => {
+        expect(res.status).toBe(401);
+        expect(res.body.data).toBeUndefined();
+        expect(res.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+    };
+
+    test('a gated field placed after an allowlisted field is refused', async () => {
+        expectLogErrors('GraphQL.Apollo.ServerOptions');
+        const query = `query {
+    getCurrentUser {
+        User { idUser }
+    }
+    getUser(input: { idUser: 1 }) {
+        User { idUser }
+    }
+}`;
+        expectRefused(await postUnauthenticated({ query }));
+    });
+
+    test('a second operation selected by operationName is refused', async () => {
+        expectLogErrors('GraphQL.Apollo.ServerOptions');
+        const query = `query allowed {
+    getCurrentUser {
+        User { idUser }
+    }
+}
+query gated {
+    getUser(input: { idUser: 1 }) {
+        User { idUser }
+    }
+}`;
+        expectRefused(await postUnauthenticated({ query, operationName: 'gated' }));
+        expectRefused(await postUnauthenticated({ query })); // ambiguous without an operationName
+    });
+
+    test('a mutation is refused even when its first field shares an allowlisted name', async () => {
+        expectLogErrors('GraphQL.Apollo.ServerOptions');
+        const query = `mutation {
+    getCurrentUser {
+        User { idUser }
+    }
+}`;
+        expectRefused(await postUnauthenticated({ query }));
+    });
+
+    test('a top-level fragment spread is refused', async () => {
+        expectLogErrors('GraphQL.Apollo.ServerOptions');
+        const query = `query {
+    ...gated
+}
+fragment gated on Query {
+    getUser(input: { idUser: 1 }) {
+        User { idUser }
+    }
+}`;
+        expectRefused(await postUnauthenticated({ query }));
+    });
+
+    test('the user list requires a login', async () => {
+        expectLogErrors('GraphQL.Apollo.ServerOptions');
+        expectRefused(await postUnauthenticated({
+            operationName: 'getAllUsers',
+            query: `query getAllUsers($input: GetAllUsersInput!) {
+  getAllUsers(input: $input) {
+    User { idUser }
+  }
+}`,
+            variables: { input: { search: '', active: 'eAll' } },
+        }));
+    });
+
+    test('allowlisted queries sent the way the client sends them still answer without a login', async () => {
+        const vocabulary = await postUnauthenticated({
+            operationName: 'getVocabularyEntries',
+            query: `query getVocabularyEntries($input: GetVocabularyEntriesInput!) {
+  getVocabularyEntries(input: $input) {
+    VocabularyEntries { eVocabSetID }
+  }
+}`,
+            variables: { input: { eVocabSetIDs: [] } },
+        });
+        expect(vocabulary.status).toBe(200);
+        expect(vocabulary.body.errors).toBeUndefined();
+
+        const currentUser = await postUnauthenticated({ operationName: 'getCurrentUser', query: GET_CURRENT_USER.replace('query {', 'query getCurrentUser {') });
+        expect(currentUser.status).toBe(200);
+        expect(currentUser.body.data.getCurrentUser.User).toBeNull();
+    });
 });
