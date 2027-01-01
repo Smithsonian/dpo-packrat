@@ -243,11 +243,6 @@ async function checkServer() {
         record('server', 'service status', j.edan === true ? 'PASS' : 'WARN', j.edan === true ? detail : `${detail} (EDAN unreachable)`, ms);
     });
 
-    await check('server', 'solr index status', async () => {
-        const { res, ms } = await request(`${SERVER}/solr/index/status`);
-        record('server', 'solr index status', res.status === 200 ? 'PASS' : 'FAIL', `HTTP ${res.status}`, ms);
-    });
-
     // Both probes ask only for an id, so nothing sensitive is returned even when a gate is open.
     const gated = 'query {\n  getUser(input: { idUser: 1 }) {\n    User { idUser }\n  }\n}';
     const piggyback = 'query {\n  getCurrentUser {\n    User { idUser }\n  }\n  getUser(input: { idUser: 1 }) {\n    User { idUser }\n  }\n}';
@@ -329,6 +324,12 @@ async function checkSession() {
         const { res, ms, body } = await graphql('query {\n  getCurrentUser {\n    User { idUser Name }\n  }\n}');
         const user = body?.data?.getCurrentUser?.User;
         record('session', 'current user', user ? 'PASS' : 'FAIL', user ? `idUser ${user.idUser}` : `HTTP ${res.status} no user in session`, ms);
+    });
+
+    // The index status endpoint answers signed-in users only.
+    await check('session', 'solr index status', async () => {
+        const { res, ms } = await request(`${SERVER}/solr/index/status`);
+        record('session', 'solr index status', res.status === 200 ? 'PASS' : 'FAIL', `HTTP ${res.status}`, ms);
     });
 
     await check('session', 'repository browse', async () => {
@@ -430,7 +431,8 @@ async function checkSampleScene() {
         const v = params.body?.data?.getVoyagerParams;
         if (!v?.document)
             return record('session', 'voyager document (webdav)', 'FAIL', `no scene document (HTTP ${params.res.status})`, params.ms);
-        const docPath = `${v.path || ''}${v.document}`.replace(/^\//, '');
+        const folder = (v.path || '').replace(/^\.(?=\/|$)/, '').replace(/^\/+|\/+$/g, '');
+        const docPath = folder ? `${folder}/${v.document}` : v.document;
         const { res, ms } = await request(`${SERVER}/webdav/idSystemObject-${scene.idSystemObject}/${docPath}`);
         const doc = res.status === 200 ? await readJSON(res) : null;
         const ok = !!doc && typeof doc === 'object' && 'asset' in doc;
