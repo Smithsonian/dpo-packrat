@@ -20,6 +20,15 @@ const parseHeaders = (rawHeaders: any) => {
     return headers;
 };
 
+// A failed or cancelled upload transfer. It is a transport outcome the upload store reports itself,
+// so the Apollo error link must not treat it as a lost session.
+export class UploadTransferError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'UploadTransferError';
+    }
+}
+
 // our central variable holding the most relevant message on why the upload failed
 export let uploadFailureMessage: string = 'undefined';
 
@@ -46,7 +55,7 @@ const uploadFetch = (url: string, options: any): any =>
             // The request was completed, but it was not successful
             if (xhr.status < 200 && xhr.status >= 300) {
                 uploadFailureMessage = `Request failed with status: ${xhr.status}`;
-                return reject(new Error(uploadFailureMessage));
+                return reject(new UploadTransferError(uploadFailureMessage));
             }
 
             // if we have success then build our response
@@ -62,17 +71,17 @@ const uploadFetch = (url: string, options: any): any =>
 
         xhr.onerror = () => {
             uploadFailureMessage = 'Network request failed';
-            reject(new Error(uploadFailureMessage));
+            reject(new UploadTransferError(uploadFailureMessage));
         };
 
         xhr.ontimeout = () => {
             uploadFailureMessage = 'Upload request timed out';
-            reject(new Error(uploadFailureMessage));
+            reject(new UploadTransferError(uploadFailureMessage));
         };
 
         xhr.onabort = () => {
             uploadFailureMessage = 'Upload aborted';
-            reject(new Error(uploadFailureMessage));
+            reject(new UploadTransferError(uploadFailureMessage));
         };
 
         // if we have an upload request then connect our callbacks to handle responses

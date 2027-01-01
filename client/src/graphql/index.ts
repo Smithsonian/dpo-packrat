@@ -8,7 +8,7 @@ import { ApolloClient, InMemoryCache, NormalizedCacheObject, OperationVariables,
 import { onError } from '@apollo/client/link/error';
 import { setTraceId } from '../utils/traceRegistry';
 import { createUploadLink } from 'apollo-upload-client';
-import { apolloFetch, uploadFailureMessage } from './utils';
+import { apolloFetch } from './utils';
 import { DocumentNode } from 'graphql';
 import { ROUTES } from '../constants';
 import { authenticationFailureMessage } from '@dpo-packrat/common';
@@ -108,9 +108,9 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
                 }
             } else {
                 const errMessage: string = networkError.toString();
-                if (errMessage !== 'TypeError: Failed to fetch' &&
-                    errMessage !== 'ServerParseError: Unexpected token < in JSON at position 0' && // emitted on telework connections for unknown reasons
-                    errMessage !== `TypeError: ${uploadFailureMessage}`)
+                if (networkError.name !== 'UploadTransferError' && // a failed or cancelled upload the upload store reports itself
+                    errMessage !== 'TypeError: Failed to fetch' &&
+                    errMessage !== 'ServerParseError: Unexpected token < in JSON at position 0') // emitted on telework connections for unknown reasons
                     redirectToLogin = true;
             }
 

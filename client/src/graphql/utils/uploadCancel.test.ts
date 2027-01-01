@@ -34,6 +34,6 @@ describe('upload cancel', () => {
         expect(registered.cancel).toBeTypeOf('function');
         registered.cancel?.();
         expect(FakeXHR.last?.aborted).toBe(true);
-        await expect(transfer).rejects.toThrow('Upload aborted');
+        await expect(transfer).rejects.toMatchObject({ name: 'UploadTransferError', message: 'Upload aborted' });
     });
 });
