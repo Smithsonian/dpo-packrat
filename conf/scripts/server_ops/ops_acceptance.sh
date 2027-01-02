@@ -242,6 +242,8 @@ ac_check_flags() {
     local notes=""
     [[ -f /etc/nginx/maintenance.on ]] && notes+="maintenance.on "
     [[ -f /etc/nginx/staging-canary.on ]] && notes+="staging-canary.on "
+    [[ -f /etc/nginx/prod-swap-test.on ]] && notes+="prod-swap-test.on "
+    [[ -f /etc/nginx/prod-swap.on ]] && notes+="prod-swap.on(traffic-on-new-box) "
     if [[ "$notes" == *maintenance.on* ]]; then
         hc_report NGINX-FLAGS WARN "present: ${notes% } (users get the maintenance page)"
     elif [[ -n "$notes" ]]; then

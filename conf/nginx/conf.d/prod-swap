@@ -1,0 +1,52 @@
+# Production swap — routing of packrat.si.edu from the old box (si-3dpr01) to the new box (si-3dpr02).
+#
+# Included at the top of the 443 (packrat.si.edu) server block ONLY, ahead of maintenance, so once traffic
+# is swapped the new box's own maintenance gate applies. Inert unless one of two flag files exists; the
+# flags are created only on the old box (ops_prod_swap.sh), so the shared config never self-proxies on the
+# new box:
+#
+#   /etc/nginx/prod-swap-test.on  only sessions carrying the secret prod_swap cookie go to the new box
+#                                 (a pre-flip check through the real DNS path; everyone else stays put)
+#   /etc/nginx/prod-swap.on       every request goes to the new box (the cutover)
+#
+# Both take effect per request, with no reload. Deleting the flags returns all traffic to the old box.
+set $to_prod_newbox 0;
+if (-f /etc/nginx/prod-swap-test.on) { set $to_prod_newbox 1; }
+if ($cookie_prod_swap != "CHANGE_ME_PROD_SWAP_TOKEN") { set $to_prod_newbox 0; }
+if (-f /etc/nginx/prod-swap.on) { set $to_prod_newbox 1; }
+
+# Hand the whole request to the named location below without an `if`+`proxy_pass` (undefined behavior):
+# a server-level `return` trips an internal redirect that proxies the raw request through untouched. The
+# new box's nginx + app do all real routing (/, /server, /preview, maintenance, etc.).
+error_page 418 = @prod_newbox;
+if ($to_prod_newbox) { return 418; }
+
+location @prod_newbox {
+    proxy_pass https://prod-newbox;
+
+    # The new box presents the real packrat.si.edu certificate; send matching SNI and verify it, so a
+    # misrouted or impostor upstream is refused rather than served.
+    proxy_ssl_server_name on;
+    proxy_ssl_name packrat.si.edu;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/pki/tls/certs/ca-bundle.crt;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Carry websockets and large uploads across the extra hop (client_max_body_size 0 is set http-wide;
+    # $connection_upgrade is mapped alongside the upstreams).
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+
+    proxy_read_timeout 86400;
+    proxy_send_timeout 86400;
+    proxy_connect_timeout 86400;
+
+    proxy_request_buffering off;
+    proxy_buffering off;
+}

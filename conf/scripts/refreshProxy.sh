@@ -8,12 +8,14 @@
 #   conf/nginx/conf.d/common-locations-*    -> /etc/nginx/conf.d/
 #   conf/nginx/conf.d/maintenance           -> /etc/nginx/conf.d/   (secret preserved)
 #   conf/nginx/conf.d/staging-canary        -> /etc/nginx/conf.d/   (secret preserved)
+#   conf/nginx/conf.d/prod-swap             -> /etc/nginx/conf.d/   (secret preserved)
+#   conf/nginx/conf.d/packrat-alt.conf      -> /etc/nginx/conf.d/   (only where its cert exists)
 #   conf/nginx/maintenance/*.html           -> /usr/share/nginx/maintenance/
 #   conf/scripts/server_ops/*.sh            -> marked executable in place (run from repo)
 #
 # Left host-local (NOT touched here):
 #   /etc/nginx/conf.d/zabbix.conf           per-host server_name, seeded at box build
-#   /etc/nginx/maintenance.on, staging-canary.on   flag files (ops_*.sh toggles)
+#   /etc/nginx/maintenance.on, staging-canary.on, prod-swap*.on   flag files (ops_*.sh toggles)
 #   secret bypass/canary tokens             set on the box; carried across the copy below
 set -euo pipefail
 
@@ -39,6 +41,8 @@ backup_existing() {
              /etc/nginx/conf.d/common-locations-dev \
              /etc/nginx/conf.d/maintenance \
              /etc/nginx/conf.d/staging-canary \
+             /etc/nginx/conf.d/prod-swap \
+             /etc/nginx/conf.d/packrat-alt.conf \
              "$MAINT_DIR"/*.html; do
         if sudo test -f "$f"; then
             sudo mkdir -p "$stage$(dirname "$f")"
@@ -114,8 +118,20 @@ sudo cp -v "$NGINX_SRC/conf.d/common-locations-dev" /etc/nginx/conf.d/common-loc
 echo "== conf.d maintenance + staging-canary (secrets preserved) =="
 copy_preserving_token "$NGINX_SRC/conf.d/maintenance" /etc/nginx/conf.d/maintenance cookie_maint_bypass CHANGE_ME_BYPASS_TOKEN
 copy_preserving_token "$NGINX_SRC/conf.d/staging-canary" /etc/nginx/conf.d/staging-canary cookie_staging_canary CHANGE_ME_CANARY_TOKEN
+copy_preserving_token "$NGINX_SRC/conf.d/prod-swap" /etc/nginx/conf.d/prod-swap cookie_prod_swap CHANGE_ME_PROD_SWAP_TOKEN
 
-sudo chmod 644 /etc/nginx/conf.d/common-locations-prod /etc/nginx/conf.d/common-locations-dev /etc/nginx/conf.d/maintenance /etc/nginx/conf.d/staging-canary
+sudo chmod 644 /etc/nginx/conf.d/common-locations-prod /etc/nginx/conf.d/common-locations-dev /etc/nginx/conf.d/maintenance /etc/nginx/conf.d/staging-canary /etc/nginx/conf.d/prod-swap
+
+# packrat-alt.si.edu is served only by the box that holds its certificate (the old box); everywhere
+# else the server block is removed so nginx never references a missing certificate.
+echo "== conf.d packrat-alt (only where its certificate exists) =="
+if sudo test -f /etc/pki/tls/certs/packrat-alt.si.edu.cert && sudo test -f /etc/pki/tls/private/packrat-alt.key; then
+    sudo cp -v "$NGINX_SRC/conf.d/packrat-alt.conf" /etc/nginx/conf.d/packrat-alt.conf
+    sudo chmod 644 /etc/nginx/conf.d/packrat-alt.conf
+else
+    sudo rm -f /etc/nginx/conf.d/packrat-alt.conf
+    echo "  (no packrat-alt certificate on this box — packrat-alt not served)"
+fi
 
 echo "== maintenance / fallback pages =="
 sudo mkdir -p "$MAINT_DIR"
