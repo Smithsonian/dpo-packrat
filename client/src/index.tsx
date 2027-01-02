@@ -88,7 +88,9 @@ function AppRouter(): React.ReactElement {
             await initialize();
             await updateVocabularyEntries();
             await updateLicenseEntries();
-            await updateUsersEntries();
+            // the user list requires a signed-in session; a fresh login loads it instead
+            if (useUserStore.getState().user)
+                await updateUsersEntries();
             await initializeMdmEntries(getEntries(eVocabularySetID.eEdanMDMFields).map(entry => entry.Term));
             startPolling();
             setLoading(false);

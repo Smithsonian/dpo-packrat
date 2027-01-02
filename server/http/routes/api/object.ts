@@ -961,10 +961,9 @@ export async function createExternalSource(req: Request, res: Response): Promise
         if(!body || !body.Name?.trim())
             throw new Error('Name is required');
 
-        const { v4: uuidv4 } = await import('uuid');
         const sourceArgs = {
             idExternalSource: 0,
-            ClientId: uuidv4(),
+            ClientId: H.Helpers.generateGUID(),
             Name: body.Name.trim(),
             ReferrerPattern: body.ReferrerPattern?.trim() || null,
             idContact: body.idContact ?? null,

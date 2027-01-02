@@ -126,7 +126,8 @@ hc_check_sensors() {
 hc_check_raid() {
     if [[ ! -r /proc/mdstat ]]; then hc_report RAID SKIP "no /proc/mdstat"; return 0; fi
     local arrays
-    arrays=$(grep -c '^md' /proc/mdstat 2>/dev/null || echo 0)
+    arrays=$(grep -c '^md' /proc/mdstat 2>/dev/null)
+    arrays="${arrays:-0}"
     if [[ "$arrays" -eq 0 ]]; then hc_report RAID SKIP "no md arrays"; return 0; fi
     if grep -qE '\[[U_]*_[U_]*\]' /proc/mdstat 2>/dev/null; then
         hc_report RAID FAIL "mdadm array degraded (see /proc/mdstat)"

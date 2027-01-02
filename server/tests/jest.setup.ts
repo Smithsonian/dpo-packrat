@@ -35,8 +35,7 @@ installAssertionCounter();
 // Reset .actor each time too: withActor() mutates the existing LS's actor in
 // place, so the previous test's actor would otherwise leak forward.
 //
-// Use a fixed correlation id rather than uuidv4() — uuid's crypto.randomBytes
-// call lingers as an open handle that Jest flags on exit.
+// Use a fixed correlation id so every test log line carries the same, recognizable value.
 const testLS = new LocalStore(true, null);
 testLS.correlationId = 'jest-test-correlation';
 
@@ -80,7 +79,7 @@ afterAll(async () => {
     // needs --forceExit. Only files that initialized it pay the cost; a later file
     // re-spawns lazily via the extractor's own retry. Loaded dynamically (as in prod).
     try {
-         
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
         const em = require('../metadata/ExtractorImageExiftool');
         const cls = em && em.ExtractorImageExiftool;
         if (cls && cls.exiftoolInit === true) {

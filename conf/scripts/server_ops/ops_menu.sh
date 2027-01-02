@@ -24,6 +24,7 @@
 #   hardware   - status | sensors | sel | raid
 #   network    - status | egress | links | routes | bonds
 #   health     - whole-system roll-up (pass an env to include the app stack)
+#   acceptance - box acceptance: health + cutover checks + data counts
 #
 # Examples:
 #   ./ops_menu.sh database prod backup /3ddigip01/Packrat/Backups/Database zip
@@ -65,6 +66,7 @@ DOMAINS=(
     "hardware|ops_hardware.sh|Hardware health: BMC / sensors / SEL / RAID"
     "network|ops_network.sh|Network health: links / routes / egress / mounts"
     "health|ops_health.sh|Whole-system health roll-up (Zabbix-independent)"
+    "acceptance|ops_acceptance.sh|Box acceptance: health + cutover checks + data counts"
 )
 
 DOMAIN_OPS_database="drop rebuild prune backup optimize metrics"
@@ -78,6 +80,7 @@ DOMAIN_OPS_cert="inspect format expiry"
 DOMAIN_OPS_hardware="status sensors sel raid"
 DOMAIN_OPS_network="status egress links routes bonds"
 DOMAIN_OPS_health="host prod staging"
+DOMAIN_OPS_acceptance="prod staging"
 
 # Metrics expands to subops in Phase 5 (the rest are deferred). Rendered
 # explicitly under --list.

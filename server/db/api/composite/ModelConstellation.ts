@@ -115,7 +115,9 @@ export class ModelConstellation {
 
         const modelAssets: ModelAsset[] = [];
         const SO: SystemObject | null = await model.fetchSystemObject();
-        const assetVersions: AssetVersion[] | null = SO ? await AssetVersion.fetchFromSystemObject(SO.idSystemObject) : /* istanbul ignore next */ null;
+        // The model's assets are those of its latest version. Files a later package left out stay owned by
+        // the model for history and rollback, but are not part of the current model.
+        const assetVersions: AssetVersion[] | null = SO ? await AssetVersion.fetchLatestFromSystemObject(SO.idSystemObject) : /* istanbul ignore next */ null;
         if (assetVersions) {
             for (const assetVersion of assetVersions) {
                 const modelAsset: ModelAsset | null = await ModelAsset.fetch(assetVersion); /* istanbul ignore else */

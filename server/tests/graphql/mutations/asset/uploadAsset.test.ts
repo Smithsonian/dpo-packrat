@@ -6,9 +6,11 @@ import { UploadAssetInput, UploadStatus } from '../../../../types/graphql';
 import { Context } from '../../../../types/resolvers';
 import { CreateUserInput } from '../../../../types/graphql';
 import * as CACHE from '../../../../cache';
+import * as DBAPI from '../../../../db';
 import * as COMMON from '@dpo-packrat/common';
 import * as H from '../../../../utils/helpers';
 import { Config } from '../../../../config';
+import { expectLogErrors } from '../../../logGate';
 
 let rootRepositoryOrig: string;
 let rootRepositoryNew: string;
@@ -78,6 +80,53 @@ const uploadAssetTest = (utils: TestSuiteUtils): void => {
                     expect(idAssetVersions?.length ?? 0).toBeGreaterThan(0);
                 }
             }
+        });
+
+        test('should store a UTF-8 filename sent as raw multipart bytes', async () => {
+            const { User } = await graphQLApi.createUser(createUserInput());
+            expect(User).toBeTruthy();
+            const Vocabulary = await CACHE.VocabularyCache.vocabularyByEnum(COMMON.eVocabularyID.eAssetAssetTypeOther);
+            expect(Vocabulary).toBeTruthy();
+            if (!User || !Vocabulary)
+                return;
+
+            // the multipart parser yields one latin1 character per UTF-8 byte of the browser's filename
+            const sentName: string = 'Scan – Final’s.txt';
+            const parsedName: string = Buffer.from(sentName, 'utf8').toString('latin1');
+            const path: string = join(__dirname, '../../../mock/graphql/mock.upload.ts');
+            const uploadAssetInput: UploadAssetInput = {
+                file: {
+                    createReadStream: () => fs.createReadStream(path),
+                    filename: parsedName,
+                    encoding: '7bit',
+                    mimetype: 'text/plain'
+                },
+                type: Vocabulary.idVocabulary
+            };
+            const { status, idAssetVersions } = await graphQLApi.uploadAsset(uploadAssetInput, { user: User, isAuthenticated: true });
+            expect(status).toBe(UploadStatus.Complete);
+            expect(idAssetVersions?.length).toBe(1);
+
+            const assetVersion: DBAPI.AssetVersion | null = await DBAPI.AssetVersion.fetch(idAssetVersions![0]);
+            expect(assetVersion?.FileName).toBe('Scan - Final\'s.txt');
+        });
+
+        test('should report a failed upload when the file part never arrives', async () => {
+            const { User } = await graphQLApi.createUser(createUserInput());
+            expect(User).toBeTruthy();
+            const Vocabulary = await CACHE.VocabularyCache.vocabularyByEnum(COMMON.eVocabularyID.eAssetAssetTypeOther);
+            expect(Vocabulary).toBeTruthy();
+            if (!User || !Vocabulary)
+                return;
+
+            expectLogErrors('GraphQL.Upload.Asset', 'GraphQL.Upload.AssetWorker');
+
+            // graphql-upload rejects the file promise when the request fails before the file part arrives
+            const neverArrives = { then: (_resolve: unknown, reject: (e: Error) => void) => reject(new Error('Request disconnected during file upload stream parsing.')) };
+            const uploadAssetInput: UploadAssetInput = { file: neverArrives, type: Vocabulary.idVocabulary };
+            const { status, error } = await graphQLApi.uploadAsset(uploadAssetInput, { user: User, isAuthenticated: true });
+            expect(status).toBe(UploadStatus.Failed);
+            expect(error).toBe('Upload stream failed: Request disconnected during file upload stream parsing.');
         });
 
         test('should fail with invalid input', async () => {

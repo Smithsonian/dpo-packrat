@@ -155,6 +155,12 @@ export default class API {
         return this.request(`api/zip-contents/${idAssetVersion}`, { method: 'GET' });
     }
 
+    // what ingesting an uploaded new version of a master model replaces, updates, adds and removes;
+    // data is null when the upload is not a master model update and needs no confirmation
+    static async getModelUpdatePreview(idAssetVersion: number): Promise<RequestResponse> {
+        return this.request(`api/model/update-preview/${idAssetVersion}`, { method: 'GET' });
+    }
+
     // resolves the idAssetVersion of the latest ZIP belonging to a CaptureData
     // SystemObject — null when none is attached. used by the CaptureData details
     // page to embed a ZipContentsView without the client touching the asset graph.

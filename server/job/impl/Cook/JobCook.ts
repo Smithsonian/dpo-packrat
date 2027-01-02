@@ -13,7 +13,6 @@ import * as COMMON from '@dpo-packrat/common';
 
 import { Actor } from '../../../audit/Actor';
 import { withActor } from '../../../audit/resolveActor';
-import { v4 as uuidv4 } from 'uuid';
 import { AuthType, createClient, WebDAVClient, CreateWriteStreamOptions, CreateReadStreamOptions, FileStat } from 'webdav';
 import { Writable, Readable } from 'stream';
 import axios, { AxiosResponse, AxiosError } from 'axios';
@@ -49,7 +48,7 @@ class JobCookConfiguration {
         this.recipeName = jobName;
         this.jobName = `${jobName}: ${dbJobRun.idJobRun}`;
         this.recipeId = recipeId;
-        this.jobId = jobId || uuidv4(); // create a new JobID if we haven't provided one
+        this.jobId = jobId || H.Helpers.generateGUID(); // create a new JobID if we haven't provided one
         this.cookServerURLs = serverURL || Config.job.cookServerUrls; // assign our environment defined URL as default
         this.cookServerURLIndex = 0;
     }

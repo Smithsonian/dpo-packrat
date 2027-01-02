@@ -665,7 +665,11 @@ export class WorkflowEngine implements WF.IWorkflowEngine {
                     if (!CMIR) { // lookup model info, if we haven't already
                         CMIR = await this.computeModelInfo(oID.idObject, asset.idSystemObject);
                         if (CMIR.exitEarly || CMIR.assetVersionGeometry === undefined) {
-                            RK.logWarning(RK.LogSection.eWF,'ingest object event','skipping model',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
+                            // an early exit is either a non-master model (expected) or already logged as an error
+                            if (CMIR.exitEarly)
+                                RK.logDebug(RK.LogSection.eWF,'ingest object event','skipping model',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
+                            else
+                                RK.logWarning(RK.LogSection.eWF,'ingest object event','skipping model without geometry',{ objectID: oID, fileName: asset.FileName, ...CMIR },'Workflow.Engine');
                             CMIR = undefined;
                             continue;
                         }
@@ -1297,10 +1301,18 @@ export class WorkflowEngine implements WF.IWorkflowEngine {
                 assetVersionMTL = modelAsset.AssetVersion;
         }
 
+        // A MTL file only describes the diffuse texture when inspection could resolve its materials; a MTL
+        // whose references do not match the packaged file names yields no material channels at all.
+        const materialsResolved: boolean = (modelConstellation.ModelMaterialChannels?.length ?? 0) > 0;
         if (!assetVersionDiffuse &&                             // if we don't have a diffuse texture, and
-            !assetVersionMTL &&                                 // we don't have a MTL file, and
-            UVMapFileCount === 1)                               // we have only one UV Map
+            (!assetVersionMTL || !materialsResolved) &&         // we have no MTL file describing one, and
+            UVMapFileCount === 1) {                             // we have only one UV Map
             assetVersionDiffuse = assetVersionDiffuseBackup;    // use our 'backup' notion of diffuse texture
+            if (assetVersionMTL)
+                RK.logWarning(RK.LogSection.eWF,'compute model info',
+                    'material library did not resolve any materials; using the only texture as the diffuse map',
+                    { idModel, mtl: assetVersionMTL.FileName, diffuse: assetVersionDiffuse?.FileName },'Workflow.Engine');
+        }
 
         // Log warning if roughness/metallic asset was referenced but couldn't be resolved
         if (idAssetRoughMetal && idAssetRoughMetal > 0 && !assetVersionRoughMetal)

@@ -345,7 +345,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
                         callback(new Error(error));
                         return;
                     } else {
-                        RK.logWarning(RK.LogSection.eHTTP,'get property from resource failed',`failed to compute resource, adding: ${pathS}`,{},'HTTP.Route.WebDAV');
+                        RK.logDebug(RK.LogSection.eHTTP,'get property from resource',`new file, adding: ${pathS}`,{},'HTTP.Route.WebDAV');
 
                         const utcMS: number = (new Date()).getTime();
                         resource = new FileSystemResource(webdav.ResourceType.File, 0, '', utcMS, utcMS);
@@ -517,11 +517,19 @@ class WebDAVFileSystem extends webdav.FileSystem {
         releaser();
     }
 
+    /** Rejects a write before any content is read. The error is passed with an inert stream because the
+     *  WebDAV PUT handler attaches listeners to the stream before it checks the error; it then answers with
+     *  the error's status (403 for Errors.Forbidden, otherwise 500) instead of leaving the request open. */
+    private static rejectWrite(callback: webdav.ReturnCallback<Writable>, error: Error): void {
+        callback(error, new Writable({ write: (_chunk, _encoding, done) => done() }));
+    }
+
     async _openWriteStream(pathWD: webdav.Path, _info: webdav.OpenWriteStreamInfo,
         callback: webdav.ReturnCallback<Writable>, callbackComplete: webdav.SimpleCallback): Promise<void> {
 
         RK.logInfo(RK.LogSection.eHTTP,'open write stream',undefined,{ pathWebDAV: pathWD },'HTTP.Route.WebDAV');
 
+        let streamHandedOff: boolean = false;
         try {
             /*
             const lockUUID: string | undefined = await this.setLock<Writable>(pathWD, _info.context, callback);
@@ -535,7 +543,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
             if (!DPResults.success && !DP.idSystemObjectV) {
                 const error: string = `WebDAVFileSystem._openWriteStream(${pathS}) failed: ${DPResults.statusCode}${DPResults.message ? ' (' + DPResults.message + ')' : ''}`;
                 RK.logError(RK.LogSection.eHTTP,'open write stream failed',DPResults.message,{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
-                callback(new Error(error));
+                WebDAVFileSystem.rejectWrite(callback, new Error(error));
                 // await this.removeLock(pathWD, info.context, lockUUID);
                 return;
             }
@@ -544,7 +552,8 @@ class WebDAVFileSystem extends webdav.FileSystem {
             const ctx = Authorization.getContext();
             if (ctx && DP.idSystemObjectV) {
                 if (!await Authorization.canAccessSystemObject(ctx, DP.idSystemObjectV)) {
-                    callback(new Error(`WebDAVFileSystem._openWriteStream(${pathS}) access denied`));
+                    RK.logError(RK.LogSection.eHTTP,'open write stream failed','access denied',{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
+                    WebDAVFileSystem.rejectWrite(callback, webdav.Errors.Forbidden);
                     return;
                 }
             }
@@ -570,7 +579,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
             if (!SOBased) {
                 const error: string = `WebDAVFileSystem._openWriteStream(${pathS}) failed: unable to fetch system object details with idSystemObject ${DP.idSystemObjectV}`;
                 RK.logError(RK.LogSection.eHTTP,'open write stream failed',`unable to fetch system object details with idSystemObject ${DP.idSystemObjectV}`,{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
-                callback(new Error(error));
+                WebDAVFileSystem.rejectWrite(callback, new Error(error));
                 // await this.removeLock(pathWD, info.context, lockUUID);
                 return;
             }
@@ -591,7 +600,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
             if (VAssetType === undefined) {
                 const error: string = `WebDAVFileSystem._openWriteStream(${pathS}) failed: unable to compute asset type for ${FileName}`;
                 RK.logError(RK.LogSection.eHTTP,'open write stream failed',`unable to compute asset type for ${FileName}`,{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
-                callback(new Error(error));
+                WebDAVFileSystem.rejectWrite(callback, new Error(error));
                 // await this.removeLock(pathWD, info.context, lockUUID);
                 return;
             }
@@ -611,7 +620,10 @@ class WebDAVFileSystem extends webdav.FileSystem {
 
             // we wrap our function in AsyncResource to preserve the context since the callback may be called outside
             // the original context and thus breaking LocalStore.
+            // The PUT response is sent when callbackComplete runs: an error there becomes a 500, so a save the
+            // client sees as successful is one whose new asset version was actually ingested.
             BS.on('finish', ASR.bind(async () => {
+                let failure: string | undefined = undefined;
                 try {
                     // LOG.info(`WebDAVFileSystem._openWriteStream(${pathS}): (W) onFinish for ${asset ? JSON.stringify(asset, H.Helpers.saferStringify) : 'new asset'}`, LOG.LS.eDEBUG);
                     const ISI: STORE.IngestStreamOrFileInput = {
@@ -633,7 +645,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
                     if (writeLock) {
                         for (let lockAttempt = 1; lockAttempt <= 5; lockAttempt++) {
                             try {
-                                await writeLock.runExclusive(async (_value) => {
+                                const ingestResult: H.IOResults = await writeLock.runExclusive(async (_value) => {
                                     try {
                                         // LOG.info(`WebDAVFileSystem._openWriteStream(${pathS}): (W) onFinish ingestStream START`, LOG.LS.DEBUG);
                                         return await this.ingestStream(ISI, pathS);
@@ -642,36 +654,49 @@ class WebDAVFileSystem extends webdav.FileSystem {
                                         // LOG.info(`WebDAVFileSystem._openWriteStream(${pathS}): (W) onFinish ingestStream END`, LOG.LS.eDEBUG);
                                     }
                                 });
+                                if (!ingestResult.success)
+                                    failure = ingestResult.error ?? 'ingest failed';
                                 return;
                             } catch (error) {
                                 if (error === E_TIMEOUT) {
                                     const finalTry: boolean = (lockAttempt === 5);
                                     if (finalTry) {
                                         RK.logError(RK.LogSection.eHTTP,'open write stream failed','onFinish ingestStream timeout write lock',{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
+                                        failure = 'timed out waiting for another save of this object to finish';
                                         return;
                                     }
-                                } else
+                                } else {
+                                    // the uploaded content has already been consumed, so a non-timeout failure is not retried
                                     RK.logError(RK.LogSection.eHTTP,'open write stream failed',`onFinish ingestStream: ${error}`,{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
+                                    failure = H.Helpers.getErrorString(error);
+                                    return;
+                                }
                             }
                         }
                     } else {
-                        return await this.ingestStream(ISI, pathS);
+                        const ingestResult: H.IOResults = await this.ingestStream(ISI, pathS);
+                        if (!ingestResult.success)
+                            failure = ingestResult.error ?? 'ingest failed';
                     }
                 } catch (error) {
                     RK.logError(RK.LogSection.eHTTP,'open write stream failed',`onFinish catch error: ${error}`,{ pathSource: pathS, pathWebDAV: pathWD },'HTTP.Route.WebDAV');
+                    failure = H.Helpers.getErrorString(error);
                 } finally {
-                    callbackComplete(undefined);
+                    callbackComplete(failure ? new Error(`WebDAV save of ${pathS} failed: ${failure}`) : undefined);
                 }
             }));
 
             // LOG.info('WebDAVFileSystem._openWriteStream callback()', LOG.LS.eHTTP);
+            streamHandedOff = true;
             callback(undefined, BS);
         } catch (error) {
             RK.logError(RK.LogSection.eHTTP,'open write stream failed',`catch error: ${error}`,{ pathWebDAV: pathWD },'HTTP.Route.WebDAV');
+            if (!streamHandedOff)
+                WebDAVFileSystem.rejectWrite(callback, error instanceof Error ? error : new Error(String(error)));
         }
     }
 
-    private async ingestStream(ISI: STORE.IngestStreamOrFileInput, pathS: string): Promise<void> {
+    private async ingestStream(ISI: STORE.IngestStreamOrFileInput, pathS: string): Promise<H.IOResults> {
         const IAR: STORE.IngestAssetResult = await STORE.AssetStorageAdapter.ingestStreamOrFile(ISI);
         if (!IAR.success)
             RK.logError(RK.LogSection.eHTTP,'ingest stream failed',`onFinish failed to ingest new asset version: ${IAR.error}`,{ pathSource: pathS, ingestSource: ISI },'HTTP.Route.WebDAV');
@@ -680,7 +705,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
         if (!assetVersions || assetVersions.length === 0) {
             RK.logError(RK.LogSection.eHTTP,'ingest stream failed','onFinish failed to create new asset version',{ pathSource: pathS, ingestSource: ISI },'HTTP.Route.WebDAV');
             // await this.removeLock(pathWD, info.context, lockUUID);
-            return;
+            return { success: false, error: IAR.error ? `unable to ingest new asset version: ${IAR.error}` : 'no asset version was created' };
         }
 
         if (assetVersions.length > 1)
@@ -702,6 +727,7 @@ class WebDAVFileSystem extends webdav.FileSystem {
         // Update WebDAV resource parent
         this.addParentResources(pathS, utcMS);
         // await this.removeLock(pathWD, info.context, lockUUID);
+        return { success: true };
     }
 
     _mimeType(pathWD: webdav.Path, _info: webdav.MimeTypeInfo, callback: webdav.ReturnCallback<string>): void {

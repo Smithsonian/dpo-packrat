@@ -127,9 +127,10 @@ const useStyles = makeStyles(({ palette, breakpoints }) => createStyles({
     progress: {
         position: 'absolute',
         height: '100%',
-        width: ({ progress }: FileListItemProps) => `${progress}%`,
-        backgroundColor: ({ complete, failed }: FileListItemProps) =>
-            failed ? fade(palette.error.light, 0.3) : complete ? fade(Colors.upload.success, 0.4) : palette.secondary.light,
+        // a cancelled upload fills the row in the error tint rather than keeping its partial progress
+        width: ({ progress, cancelled }: FileListItemProps) => cancelled ? '100%' : `${progress}%`,
+        backgroundColor: ({ complete, failed, cancelled }: FileListItemProps) =>
+            (failed || cancelled) ? fade(palette.error.light, 0.3) : complete ? fade(Colors.upload.success, 0.4) : palette.secondary.light,
         zIndex: 5,
         top: 0,
         left: 0,

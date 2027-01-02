@@ -127,13 +127,15 @@ export async function readZipFileList(blob: Blob): Promise<string[]> {
     }
 }
 
-// Mirrors the server's noise filtering so macOS resource-fork/metadata entries do
+// Mirrors the server's noise filtering so entries added by the operating system
+// (macOS resource forks/metadata, Windows thumbnail and folder-settings files) do
 // not skew the extension-based classification.
 function isNoiseEntry(path: string): boolean {
-    if (path.includes('__MACOSX/'))
+    const segments: string[] = path.split('/').filter(segment => segment.length > 0);
+    if (segments.some(segment => segment.toUpperCase() === '__MACOSX'))
         return true;
-    const base: string = path.substring(path.lastIndexOf('/') + 1);
-    return base === '.DS_Store' || base.startsWith('._');
+    const base: string = (segments[segments.length - 1] ?? '').toLowerCase();
+    return base === '.ds_store' || base === 'thumbs.db' || base === 'desktop.ini' || base.startsWith('._');
 }
 
 // Photogrammetry variant folder names, mirroring the folder-name cases the server
